@@ -1,1382 +1,2517 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laminated Checklist Creator</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #17212b;
-      --muted: #66717d;
-      --line: #c9d0d7;
-      --soft: #f1f4f6;
-      --panel: #ffffff;
-      --accent: #0d6171;
-      --accent-dark: #084854;
-      --danger: #a42b2b;
-      --focus: #157a8d;
-      --shadow: 0 12px 32px rgba(23, 33, 43, .1);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laminated Checklist Creator</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17212b;
+        --muted: #66717d;
+        --line: #c9d0d7;
+        --soft: #f1f4f6;
+        --panel: #ffffff;
+        --accent: #0d6171;
+        --accent-dark: #084854;
+        --danger: #a42b2b;
+        --focus: #157a8d;
+        --shadow: 0 12px 32px rgba(23, 33, 43, 0.1);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
 
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; }
-    body { margin: 0; color: var(--ink); background: #e7ebee; }
-    button, input, textarea, select { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: .48; }
-    :focus-visible { outline: 3px solid rgba(21, 122, 141, .32); outline-offset: 2px; }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #e7ebee;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+      :focus-visible {
+        outline: 3px solid rgba(21, 122, 141, 0.32);
+        outline-offset: 2px;
+      }
 
-    .app-shell { min-height: 100vh; }
-    .topbar {
-      height: 64px;
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      color: #fff;
-      background: #17212b;
-      border-bottom: 4px solid var(--accent);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border: 2px solid #fff;
-      border-radius: 7px;
-      font-weight: 900;
-      font-size: 20px;
-    }
-    .brand h1 { margin: 0; font-size: 17px; letter-spacing: .01em; }
-    .topbar-actions { display: flex; align-items: center; gap: 13px; }
-    .save-state { font-size: 12px; color: #cfdae2; white-space: nowrap; }
-    .theme-toggle {
-      min-height: 34px;
-      padding: 6px 9px;
-      color: #eef4f6;
-      background: #25333e;
-      border: 1px solid #647580;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 750;
-    }
-    .theme-toggle:hover { background: #31434f; border-color: #8b9aa4; }
+      .app-shell {
+        min-height: 100vh;
+      }
+      .topbar {
+        height: 64px;
+        padding: 0 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        color: #fff;
+        background: #17212b;
+        border-bottom: 4px solid var(--accent);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 2px solid #fff;
+        border-radius: 7px;
+        font-weight: 900;
+        font-size: 20px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 17px;
+        letter-spacing: 0.01em;
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .save-state {
+        font-size: 12px;
+        color: #cfdae2;
+        white-space: nowrap;
+      }
+      .theme-toggle {
+        min-height: 34px;
+        padding: 6px 9px;
+        color: #eef4f6;
+        background: #25333e;
+        border: 1px solid #647580;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+      .theme-toggle:hover {
+        background: #31434f;
+        border-color: #8b9aa4;
+      }
 
-    .workspace {
-      min-height: calc(100vh - 64px);
-      display: grid;
-      grid-template-columns: 250px minmax(430px, 1fr) minmax(390px, .9fr);
-    }
-    .sidebar, .editor-panel, .print-panel { min-width: 0; }
-    .sidebar {
-      padding: 20px 14px;
-      background: #202c36;
-      color: #fff;
-      border-right: 1px solid #101820;
-    }
-    .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .sidebar h2 { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #bbc7d0; }
-    .checklist-list { display: grid; gap: 7px; }
-    .library-item {
-      width: 100%;
-      padding: 11px 12px;
-      color: #eaf0f4;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 7px;
-      text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .library-item:hover { background: #2a3945; }
-    .library-item.active { background: #f8fafb; color: var(--ink); border-color: #fff; font-weight: 700; }
-    .sidebar-footer { display: grid; gap: 8px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #40505d; }
+      .workspace {
+        min-height: calc(100vh - 64px);
+        display: grid;
+        grid-template-columns: 250px minmax(430px, 1fr) minmax(390px, 0.9fr);
+      }
+      .sidebar,
+      .editor-panel,
+      .print-panel {
+        min-width: 0;
+      }
+      .sidebar {
+        padding: 20px 14px;
+        background: #202c36;
+        color: #fff;
+        border-right: 1px solid #101820;
+      }
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .sidebar h2 {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #bbc7d0;
+      }
+      .checklist-list {
+        display: grid;
+        gap: 7px;
+      }
+      .library-item {
+        width: 100%;
+        padding: 11px 12px;
+        color: #eaf0f4;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .library-item:hover {
+        background: #2a3945;
+      }
+      .library-item.active {
+        background: #f8fafb;
+        color: var(--ink);
+        border-color: #fff;
+        font-weight: 700;
+      }
+      .sidebar-footer {
+        display: grid;
+        gap: 8px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #40505d;
+      }
 
-    .editor-panel { padding: 28px clamp(20px, 3vw, 44px) 60px; background: #f7f8f9; overflow: auto; }
-    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
-    .eyebrow { margin: 0 0 4px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    .panel-heading h2 { margin: 0; font-size: 23px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
-    .button {
-      min-height: 36px;
-      padding: 7px 12px;
-      border: 1px solid #aab4bd;
-      border-radius: 6px;
-      color: var(--ink);
-      background: #fff;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .button:hover { background: #f0f4f6; border-color: #84919c; }
-    .button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
-    .button.primary:hover { background: var(--accent-dark); }
-    .button.danger { color: var(--danger); border-color: #d6aaaa; }
-    .button.ghost-dark { color: #eef4f6; background: transparent; border-color: #687985; }
-    .button.ghost-dark:hover { background: #2e3d49; }
-    .icon-button {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      color: #596670;
-      background: transparent;
-      font-weight: 900;
-    }
-    .icon-button:hover { color: var(--ink); background: #e9edef; border-color: #cbd2d7; }
-    .icon-button.delete:hover { color: var(--danger); background: #fff0f0; border-color: #e0b6b6; }
+      .editor-panel {
+        padding: 28px clamp(20px, 3vw, 44px) 60px;
+        background: #f7f8f9;
+        overflow: auto;
+      }
+      .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+      .eyebrow {
+        margin: 0 0 4px;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .panel-heading h2 {
+        margin: 0;
+        font-size: 23px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: flex-end;
+      }
+      .button {
+        min-height: 36px;
+        padding: 7px 12px;
+        border: 1px solid #aab4bd;
+        border-radius: 6px;
+        color: var(--ink);
+        background: #fff;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .button:hover {
+        background: #f0f4f6;
+        border-color: #84919c;
+      }
+      .button.primary {
+        color: #fff;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .button.primary:hover {
+        background: var(--accent-dark);
+      }
+      .button.danger {
+        color: var(--danger);
+        border-color: #d6aaaa;
+      }
+      .button.ghost-dark {
+        color: #eef4f6;
+        background: transparent;
+        border-color: #687985;
+      }
+      .button.ghost-dark:hover {
+        background: #2e3d49;
+      }
+      .icon-button {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        color: #596670;
+        background: transparent;
+        font-weight: 900;
+      }
+      .icon-button:hover {
+        color: var(--ink);
+        background: #e9edef;
+        border-color: #cbd2d7;
+      }
+      .icon-button.delete:hover {
+        color: var(--danger);
+        background: #fff0f0;
+        border-color: #e0b6b6;
+      }
 
-    .title-card, .section-card, .empty-card {
-      background: #fff;
-      border: 1px solid #d6dce1;
-      border-radius: 10px;
-      box-shadow: 0 3px 12px rgba(23, 33, 43, .04);
-    }
-    .title-card { padding: 20px; margin-bottom: 15px; }
-    .field-label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-    .title-input, .subtitle-input, .section-name, .item-text {
-      width: 100%;
-      border: 1px solid transparent;
-      color: var(--ink);
-      background: transparent;
-      transition: border-color .12s, background .12s;
-    }
-    .title-input:hover, .subtitle-input:hover, .section-name:hover, .item-text:hover { border-color: #d3d9de; background: #fbfcfc; }
-    .title-input:focus, .subtitle-input:focus, .section-name:focus, .item-text:focus { border-color: var(--focus); background: #fff; outline: 2px solid rgba(21, 122, 141, .12); }
-    .title-input { padding: 6px 8px; font-size: 26px; font-weight: 800; line-height: 1.2; }
-    .subtitle-input { padding: 6px 8px; margin-top: 2px; color: #56636e; font-size: 15px; }
-    .sections-list { display: grid; gap: 13px; }
-    .section-card { overflow: hidden; }
-    .section-card.drag-over { outline: 3px solid rgba(13, 97, 113, .25); }
-    .section-head { display: flex; align-items: center; gap: 7px; padding: 10px 10px 10px 7px; background: #edf1f3; border-bottom: 1px solid #d6dce1; }
-    .section-name { padding: 6px 7px; font-weight: 800; font-size: 16px; }
-    .drag-handle {
-      width: 30px;
-      min-height: 32px;
-      flex: 0 0 30px;
-      display: grid;
-      place-items: center;
-      color: #75818b;
-      border: 0;
-      border-radius: 5px;
-      background: transparent;
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      font-size: 17px;
-      letter-spacing: -2px;
-    }
-    .drag-handle:hover { color: var(--accent); background: #dce5e8; }
-    .drag-handle:active { cursor: grabbing; }
-    .items-list { min-height: 18px; padding: 8px 10px 0; }
-    .item-row { display: flex; align-items: flex-start; gap: 6px; border-radius: 6px; }
-    .item-row.drag-before { box-shadow: inset 0 3px 0 var(--accent); }
-    .item-row.drag-after { box-shadow: inset 0 -3px 0 var(--accent); }
-    .item-row.drag-source { opacity: .48; }
-    .item-row .drag-handle { margin-top: 4px; }
-    .editor-checkbox { width: 18px; height: 18px; flex: 0 0 18px; margin: 11px 3px 0 0; border: 2px solid #77838d; border-radius: 3px; }
-    .item-text { min-height: 42px; padding: 10px 7px 7px; resize: vertical; line-height: 1.42; overflow: hidden; }
-    .item-row .icon-button { margin-top: 4px; }
-    .item-drop-end { height: 2px; margin: 0 0 2px; border-radius: 5px; transition: height .1s, background .1s, border-color .1s; }
-    .item-dragging .item-drop-end { height: 25px; border: 2px dashed #9aa7af; }
-    .item-dragging .item-drop-end.drag-over { border-color: var(--accent); background: #e4f1f3; }
-    .section-foot { padding: 4px 12px 12px 49px; }
-    .text-button { padding: 4px 2px; border: 0; color: var(--accent); background: transparent; font-size: 13px; font-weight: 800; }
-    .text-button:hover { color: var(--accent-dark); text-decoration: underline; }
-    .add-section { width: 100%; margin-top: 14px; border-style: dashed; }
-    .empty-card { padding: 34px 24px; text-align: center; color: var(--muted); }
-    .empty-card h3 { margin: 0 0 8px; color: var(--ink); }
+      .title-card,
+      .section-card,
+      .empty-card {
+        background: #fff;
+        border: 1px solid #d6dce1;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(23, 33, 43, 0.04);
+      }
+      .title-card {
+        padding: 20px;
+        margin-bottom: 15px;
+      }
+      .field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .title-input,
+      .subtitle-input,
+      .section-name,
+      .item-text {
+        width: 100%;
+        border: 1px solid transparent;
+        color: var(--ink);
+        background: transparent;
+        transition:
+          border-color 0.12s,
+          background 0.12s;
+      }
+      .title-input:hover,
+      .subtitle-input:hover,
+      .section-name:hover,
+      .item-text:hover {
+        border-color: #d3d9de;
+        background: #fbfcfc;
+      }
+      .title-input:focus,
+      .subtitle-input:focus,
+      .section-name:focus,
+      .item-text:focus {
+        border-color: var(--focus);
+        background: #fff;
+        outline: 2px solid rgba(21, 122, 141, 0.12);
+      }
+      .title-input {
+        padding: 6px 8px;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .subtitle-input {
+        padding: 6px 8px;
+        margin-top: 2px;
+        color: #56636e;
+        font-size: 15px;
+      }
+      .sections-list {
+        display: grid;
+        gap: 13px;
+      }
+      .section-card {
+        overflow: hidden;
+      }
+      .section-card.drag-over {
+        outline: 3px solid rgba(13, 97, 113, 0.25);
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 10px 10px 7px;
+        background: #edf1f3;
+        border-bottom: 1px solid #d6dce1;
+      }
+      .section-name {
+        padding: 6px 7px;
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .drag-handle {
+        width: 30px;
+        min-height: 32px;
+        flex: 0 0 30px;
+        display: grid;
+        place-items: center;
+        color: #75818b;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        font-size: 17px;
+        letter-spacing: -2px;
+      }
+      .drag-handle:hover {
+        color: var(--accent);
+        background: #dce5e8;
+      }
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+      .items-list {
+        min-height: 18px;
+        padding: 8px 10px 0;
+      }
+      .item-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        border-radius: 6px;
+      }
+      .item-row.drag-before {
+        box-shadow: inset 0 3px 0 var(--accent);
+      }
+      .item-row.drag-after {
+        box-shadow: inset 0 -3px 0 var(--accent);
+      }
+      .item-row.drag-source {
+        opacity: 0.48;
+      }
+      .item-row .drag-handle {
+        margin-top: 4px;
+      }
+      .editor-checkbox {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        margin: 11px 3px 0 0;
+        border: 2px solid #77838d;
+        border-radius: 3px;
+      }
+      .item-text {
+        min-height: 42px;
+        padding: 10px 7px 7px;
+        resize: vertical;
+        line-height: 1.42;
+        overflow: hidden;
+      }
+      .item-row .icon-button {
+        margin-top: 4px;
+      }
+      .item-drop-end {
+        height: 2px;
+        margin: 0 0 2px;
+        border-radius: 5px;
+        transition:
+          height 0.1s,
+          background 0.1s,
+          border-color 0.1s;
+      }
+      .item-dragging .item-drop-end {
+        height: 25px;
+        border: 2px dashed #9aa7af;
+      }
+      .item-dragging .item-drop-end.drag-over {
+        border-color: var(--accent);
+        background: #e4f1f3;
+      }
+      .section-foot {
+        padding: 4px 12px 12px 49px;
+      }
+      .text-button {
+        padding: 4px 2px;
+        border: 0;
+        color: var(--accent);
+        background: transparent;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .text-button:hover {
+        color: var(--accent-dark);
+        text-decoration: underline;
+      }
+      .add-section {
+        width: 100%;
+        margin-top: 14px;
+        border-style: dashed;
+      }
+      .empty-card {
+        padding: 34px 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty-card h3 {
+        margin: 0 0 8px;
+        color: var(--ink);
+      }
 
-    .print-panel { padding: 24px 20px 40px; background: #dfe4e7; border-left: 1px solid #c4ccd2; overflow: auto; }
-    .print-controls { padding: 17px; background: #fff; border: 1px solid #cbd2d7; border-radius: 10px; box-shadow: var(--shadow); }
-    .print-controls h2 { margin: 0 0 14px; font-size: 17px; }
-    .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .control-grid .full { grid-column: 1 / -1; }
-    .control label { display: block; margin-bottom: 5px; color: #52606b; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-    .control select { width: 100%; height: 36px; padding: 0 9px; border: 1px solid #aeb8c0; border-radius: 5px; background: #fff; }
-    .status-card { margin-top: 13px; padding: 11px 12px; border: 1px solid #bdc8cf; border-radius: 6px; background: #f3f6f7; font-size: 12px; line-height: 1.45; }
-    .status-card strong { display: block; color: var(--ink); font-size: 13px; }
-    .status-card.overflow { border-color: #b3843f; background: #fff9ec; }
-    .overflow-choice { display: none; gap: 8px; margin-top: 10px; }
-    .overflow-choice.visible { display: grid; grid-template-columns: 1fr 1fr; }
-    .mode-button { min-height: 54px; padding: 8px; border: 2px solid #b8c1c8; border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 750; line-height: 1.3; }
-    .mode-button.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #eef7f8; }
-    .print-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 13px; }
-    .print-reminder { margin: 10px 0 0; color: #5e6870; font-size: 11px; line-height: 1.4; }
-    .preview-title { display: flex; align-items: end; justify-content: space-between; margin: 18px 2px 9px; gap: 12px; }
-    .preview-title h2 { margin: 0; font-size: 15px; }
-    .preview-meta { color: #5f6b74; font-size: 11px; text-align: right; }
-    .preview-viewport {
-      width: 100%;
-      min-height: 440px;
-      padding: 20px;
-      overflow: auto;
-      background: #b8c0c5;
-      border: 1px solid #aab3b9;
-      border-radius: 8px;
-      box-shadow: inset 0 2px 6px rgba(23, 33, 43, .12);
-    }
-    .preview-stage { position: relative; margin: 0 auto; }
-    #printRoot { transform-origin: top left; }
-    .sheet-page {
-      width: var(--sheet-width);
-      height: var(--sheet-height);
-      position: relative;
-      overflow: hidden;
-      color: #111;
-      background: #fff;
-      box-shadow: 0 7px 22px rgba(0,0,0,.24);
-      break-after: page;
-      page-break-after: always;
-    }
-    .sheet-page + .sheet-page { margin-top: 24px; }
-    .sheet-page:last-child { break-after: auto; page-break-after: auto; }
-    .sheet-inner { position: absolute; inset: var(--sheet-margin); overflow: hidden; }
-    .sheet-header { margin-bottom: .18in; }
-    .sheet-title { margin: 0; overflow-wrap: anywhere; line-height: 1.08; }
-    .sheet-subtitle { margin: .07in 0 0; overflow-wrap: anywhere; line-height: 1.25; }
-    .sheet-columns { display: grid; grid-template-columns: repeat(var(--column-count), minmax(0, 1fr)); gap: var(--column-gap); height: 100%; min-height: 0; }
-    .sheet-page.has-header .sheet-columns { height: calc(100% - var(--header-height) - .18in); }
-    .sheet-column { min-width: 0; height: 100%; overflow: hidden; }
-    .print-block { break-inside: avoid; page-break-inside: avoid; }
-    .print-section-start { margin-top: .12in; }
-    .print-section-start:first-child { margin-top: 0; }
-    .print-section-title { margin: 0 0 .07in; overflow-wrap: anywhere; line-height: 1.15; }
-    .print-item { display: grid; grid-template-columns: var(--check-size) minmax(0, 1fr); gap: .10in; align-items: start; margin: 0 0 .09in; line-height: 1.28; }
-    .print-checkbox { width: var(--check-size); height: var(--check-size); margin-top: .01in; border: var(--check-border) solid #111; background: #fff; }
-    .print-item-text { overflow-wrap: anywhere; white-space: pre-wrap; }
-    .continued-item { margin-top: .02in; }
-    .fit-canvas { width: 100%; transform-origin: top center; }
-    .fit-canvas .sheet-columns { height: auto; }
-
-    .theme-industrial { --sheet-margin: .43in; --column-gap: .26in; --check-size: .25in; --check-border: 2.5px; font-family: Arial, Helvetica, sans-serif; border: 3px solid #111; }
-    .theme-industrial .sheet-title { font-size: 25px; font-weight: 900; letter-spacing: .035em; text-transform: uppercase; border-bottom: 4px solid #111; padding-bottom: .08in; }
-    .theme-industrial .sheet-subtitle { font-size: 12px; font-weight: 650; }
-    .theme-industrial .print-section-title { padding: .055in .07in; color: #fff; background: #111; border: 2px solid #111; font-size: 13px; font-weight: 900; letter-spacing: .065em; text-transform: uppercase; }
-    .theme-industrial .print-item { font-size: 12.5px; font-weight: 600; }
-
-    .theme-minimal { --sheet-margin: .48in; --column-gap: .34in; --check-size: .24in; --check-border: 2px; font-family: Georgia, "Times New Roman", serif; border: 1px solid #555; }
-    .theme-minimal .sheet-title { font-size: 28px; font-weight: 700; border-bottom: 1px solid #111; padding-bottom: .1in; }
-    .theme-minimal .sheet-subtitle { font-size: 12px; font-style: italic; }
-    .theme-minimal .print-section-title { padding-bottom: .04in; border-bottom: 2px solid #111; font-size: 14px; font-weight: 700; }
-    .theme-minimal .print-item { font-size: 12.5px; }
-
-    .theme-friendly { --sheet-margin: .45in; --column-gap: .29in; --check-size: .26in; --check-border: 2.5px; font-family: "Trebuchet MS", Arial, sans-serif; border: 2px solid #111; border-radius: .12in; }
-    .theme-friendly .sheet-title { font-size: 27px; font-weight: 800; border-bottom: 3px double #111; padding-bottom: .09in; }
-    .theme-friendly .sheet-subtitle { font-size: 12.5px; font-weight: 600; }
-    .theme-friendly .print-section-title { padding: .055in .09in; border: 2px solid #111; border-radius: .06in; font-size: 14px; font-weight: 800; }
-    .theme-friendly .print-item { font-size: 13px; }
-    .theme-friendly .print-checkbox { border-radius: .045in; }
-
-    .theme-operations { --sheet-margin: .42in; --column-gap: .25in; --check-size: .25in; --check-border: 2.25px; font-family: Arial, Helvetica, sans-serif; border: 1.5px solid #111; }
-    .theme-operations .sheet-header { padding: .02in .02in .1in; border-bottom: 2px solid #111; }
-    .theme-operations .sheet-title { font-size: 24px; font-weight: 800; letter-spacing: .015em; }
-    .theme-operations .sheet-subtitle { margin-top: .055in; font-size: 11.5px; font-weight: 600; color: #333; }
-    .theme-operations .print-section-title { padding: .05in .075in; border: 1.5px solid #111; background: #e8e8e8; font-size: 12.5px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
-    .theme-operations .print-item { padding-bottom: .035in; border-bottom: 1px solid #aaa; font-size: 12.5px; font-weight: 600; }
-
-    .theme-executive { --sheet-margin: .52in; --column-gap: .38in; --check-size: .24in; --check-border: 2px; font-family: "Segoe UI", Arial, Helvetica, sans-serif; border-top: 5px solid #111; }
-    .theme-executive .sheet-header { margin-bottom: .22in; padding-bottom: .13in; border-bottom: 1px solid #777; }
-    .theme-executive .sheet-title { font-size: 29px; font-weight: 650; letter-spacing: -.018em; }
-    .theme-executive .sheet-subtitle { margin-top: .065in; font-size: 11.5px; color: #444; letter-spacing: .015em; }
-    .theme-executive .print-section-start { margin-top: .17in; }
-    .theme-executive .print-section-title { padding: 0 0 .045in; border-bottom: 2px solid #111; font-size: 13.5px; font-weight: 700; letter-spacing: .025em; }
-    .theme-executive .print-item { margin-bottom: .105in; font-size: 12.5px; }
-
-    .theme-technical { --sheet-margin: .4in; --column-gap: .24in; --check-size: .24in; --check-border: 2.25px; font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif; border: 2px solid #111; }
-    .theme-technical .sheet-header { padding: .07in .09in .1in; background: #f0f0f0; border-bottom: 2px solid #111; }
-    .theme-technical .sheet-title { font-size: 23px; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
-    .theme-technical .sheet-subtitle { margin-top: .045in; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
-    .theme-technical .sheet-columns { gap: 0; }
-    .theme-technical .sheet-column { padding: 0 .12in; border-left: 1px solid #777; }
-    .theme-technical .sheet-column:first-child { padding-left: 0; border-left: 0; }
-    .theme-technical .sheet-column:last-child { padding-right: 0; }
-    .theme-technical .print-section-title { padding: .045in .065in; border-left: 5px solid #111; border-bottom: 1px solid #111; background: #eee; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-    .theme-technical .print-item { margin-bottom: .075in; font-size: 12px; font-weight: 600; }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      z-index: 20;
-      max-width: min(440px, calc(100vw - 32px));
-      padding: 10px 16px;
-      transform: translate(-50%, 20px);
-      opacity: 0;
-      pointer-events: none;
-      color: #fff;
-      background: #17212b;
-      border-radius: 6px;
-      box-shadow: var(--shadow);
-      font-size: 13px;
-      transition: opacity .18s, transform .18s;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-    .toast.error { background: #8e2525; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-
-    body[data-site-theme="dark"] {
-      --ink: #e7edf1;
-      --muted: #a7b3bc;
-      --line: #3c4a54;
-      --soft: #202b33;
-      --panel: #1a242c;
-      --accent: #55b7c6;
-      --accent-dark: #7dcbd6;
-      --danger: #ff8585;
-      --focus: #62c5d3;
-      --shadow: 0 12px 32px rgba(0, 0, 0, .34);
-      background: #0d1419;
-    }
-    body[data-site-theme="dark"] .topbar { background: #0d151b; border-bottom-color: #318b9a; }
-    body[data-site-theme="dark"] .sidebar { background: #151f27; border-right-color: #080d11; }
-    body[data-site-theme="dark"] .sidebar h2 { color: #aebbc4; }
-    body[data-site-theme="dark"] .library-item { color: #e4ebef; }
-    body[data-site-theme="dark"] .library-item:hover { background: #25333d; }
-    body[data-site-theme="dark"] .library-item.active { color: #f1f6f8; background: #30414d; border-color: #657681; }
-    body[data-site-theme="dark"] .sidebar-footer { border-top-color: #394853; }
-    body[data-site-theme="dark"] .editor-panel { background: #10181e; }
-    body[data-site-theme="dark"] .button { color: var(--ink); background: #202c34; border-color: #50606b; }
-    body[data-site-theme="dark"] .button:hover { background: #2a3943; border-color: #71818c; }
-    body[data-site-theme="dark"] .button.primary { color: #071114; background: #61c0ce; border-color: #61c0ce; }
-    body[data-site-theme="dark"] .button.primary:hover { background: #83d3dd; }
-    body[data-site-theme="dark"] .button.danger { color: #ff9595; border-color: #815454; }
-    body[data-site-theme="dark"] .button.ghost-dark { color: #e8eef2; background: transparent; border-color: #667984; }
-    body[data-site-theme="dark"] .button.ghost-dark:hover { background: #293944; }
-    body[data-site-theme="dark"] .icon-button { color: #aab6be; }
-    body[data-site-theme="dark"] .icon-button:hover { color: #f2f7f9; background: #2b3942; border-color: #53616b; }
-    body[data-site-theme="dark"] .icon-button.delete:hover { color: #ff9797; background: #3b2427; border-color: #71464a; }
-    body[data-site-theme="dark"] .title-card,
-    body[data-site-theme="dark"] .section-card,
-    body[data-site-theme="dark"] .empty-card { background: #1a242c; border-color: #35434d; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
-    body[data-site-theme="dark"] .field-label { color: #9fabb4; }
-    body[data-site-theme="dark"] .title-input:hover,
-    body[data-site-theme="dark"] .subtitle-input:hover,
-    body[data-site-theme="dark"] .section-name:hover,
-    body[data-site-theme="dark"] .item-text:hover { border-color: #485761; background: #202b33; }
-    body[data-site-theme="dark"] .title-input:focus,
-    body[data-site-theme="dark"] .subtitle-input:focus,
-    body[data-site-theme="dark"] .section-name:focus,
-    body[data-site-theme="dark"] .item-text:focus { border-color: var(--focus); background: #121b21; outline-color: rgba(98, 197, 211, .18); }
-    body[data-site-theme="dark"] .subtitle-input { color: #b5c0c7; }
-    body[data-site-theme="dark"] .section-head { background: #222e37; border-bottom-color: #394750; }
-    body[data-site-theme="dark"] .drag-handle { color: #98a6af; }
-    body[data-site-theme="dark"] .drag-handle:hover { color: #8ed7e1; background: #30414b; }
-    body[data-site-theme="dark"] .item-dragging .item-drop-end { border-color: #657680; }
-    body[data-site-theme="dark"] .item-dragging .item-drop-end.drag-over { border-color: var(--accent); background: #213940; }
-    body[data-site-theme="dark"] .editor-checkbox { border-color: #a9b6be; }
-    body[data-site-theme="dark"] .print-panel { background: #11191f; border-left-color: #34424b; }
-    body[data-site-theme="dark"] .print-controls { background: #1a242c; border-color: #3b4953; }
-    body[data-site-theme="dark"] .control label { color: #a9b5bd; }
-    body[data-site-theme="dark"] .control select { color: #e7edf1; background: #111a20; border-color: #53626c; }
-    body[data-site-theme="dark"] .status-card { background: #202c34; border-color: #4a5963; }
-    body[data-site-theme="dark"] .status-card.overflow { background: #30291c; border-color: #957043; }
-    body[data-site-theme="dark"] .mode-button { color: #e7edf1; background: #172128; border-color: #53616b; }
-    body[data-site-theme="dark"] .mode-button.selected { background: #17323a; border-color: #62c5d3; box-shadow: inset 0 0 0 1px #62c5d3; }
-    body[data-site-theme="dark"] .print-reminder,
-    body[data-site-theme="dark"] .preview-meta { color: #a4b0b8; }
-    body[data-site-theme="dark"] .preview-viewport { background: #070b0e; border-color: #34414a; box-shadow: inset 0 2px 7px rgba(0, 0, 0, .7); }
-    body[data-site-theme="dark"] .sheet-page { color: #111; background: #fff; }
-
-    @media (max-width: 1180px) {
-      .workspace { grid-template-columns: 220px minmax(430px, 1fr); }
-      .print-panel { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #c4ccd2; }
-      .preview-viewport { min-height: 520px; }
-    }
-    @media (max-width: 760px) {
-      .topbar { height: auto; min-height: 60px; padding: 12px 15px; }
-      .save-state { display: none; }
-      .workspace { display: block; }
-      .sidebar { padding: 13px; }
-      .checklist-list { display: flex; overflow-x: auto; }
-      .library-item { width: auto; min-width: 170px; }
-      .sidebar-footer { grid-template-columns: 1fr 1fr; }
-      .editor-panel { padding: 22px 14px 40px; }
-      .panel-heading { align-items: flex-start; flex-direction: column; }
-      .actions { justify-content: flex-start; }
-      .print-panel { padding: 16px 10px 30px; }
-    }
-
-    @media print {
-      @page { margin: 0; }
-      html, body { color-scheme: light !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
-      .topbar, .sidebar, .workspace-editor, .print-controls, .preview-title, .toast { display: none !important; }
+      .print-panel {
+        padding: 24px 20px 40px;
+        background: #dfe4e7;
+        border-left: 1px solid #c4ccd2;
+        overflow: auto;
+      }
+      .print-controls {
+        padding: 17px;
+        background: #fff;
+        border: 1px solid #cbd2d7;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .print-controls h2 {
+        margin: 0 0 14px;
+        font-size: 17px;
+      }
+      .control-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .control-grid .full {
+        grid-column: 1 / -1;
+      }
+      .control label {
+        display: block;
+        margin-bottom: 5px;
+        color: #52606b;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .control select {
+        width: 100%;
+        height: 36px;
+        padding: 0 9px;
+        border: 1px solid #aeb8c0;
+        border-radius: 5px;
+        background: #fff;
+      }
+      .status-card {
+        margin-top: 13px;
+        padding: 11px 12px;
+        border: 1px solid #bdc8cf;
+        border-radius: 6px;
+        background: #f3f6f7;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .status-card strong {
+        display: block;
+        color: var(--ink);
+        font-size: 13px;
+      }
+      .status-card.overflow {
+        border-color: #b3843f;
+        background: #fff9ec;
+      }
+      .overflow-choice {
+        display: none;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .overflow-choice.visible {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .mode-button {
+        min-height: 54px;
+        padding: 8px;
+        border: 2px solid #b8c1c8;
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 750;
+        line-height: 1.3;
+      }
+      .mode-button.selected {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+        background: #eef7f8;
+      }
+      .print-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 13px;
+      }
+      .print-reminder {
+        margin: 10px 0 0;
+        color: #5e6870;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .preview-title {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        margin: 18px 2px 9px;
+        gap: 12px;
+      }
+      .preview-title h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .preview-meta {
+        color: #5f6b74;
+        font-size: 11px;
+        text-align: right;
+      }
+      .preview-viewport {
+        width: 100%;
+        min-height: 440px;
+        padding: 20px;
+        overflow: auto;
+        background: #b8c0c5;
+        border: 1px solid #aab3b9;
+        border-radius: 8px;
+        box-shadow: inset 0 2px 6px rgba(23, 33, 43, 0.12);
+      }
+      .preview-stage {
+        position: relative;
+        margin: 0 auto;
+      }
       #printRoot {
-        position: static !important;
-        width: auto !important;
-        height: auto !important;
-        transform: none !important;
+        transform-origin: top left;
       }
-      .app-shell, .workspace, .print-panel, .preview-viewport, .preview-stage {
-        position: static !important;
-        width: auto !important;
-        height: auto !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        overflow: visible !important;
-        transform: none !important;
+      .sheet-page {
+        width: var(--sheet-width);
+        height: var(--sheet-height);
+        position: relative;
+        overflow: hidden;
+        color: #111;
+        background: #fff;
+        box-shadow: 0 7px 22px rgba(0, 0, 0, 0.24);
+        break-after: page;
+        page-break-after: always;
       }
-      .sheet-page { margin: 0 !important; box-shadow: none !important; }
-    }
-  </style>
-  <style id="pageRule">@page { size: letter portrait; margin: 0; }</style>
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span><h1>Laminated Checklist Creator</h1></div>
-      <div class="topbar-actions">
-        <div class="save-state" id="saveState" role="status">Saved in this browser</div>
-        <label class="sr-only" for="siteThemeSelect">Site appearance</label>
-        <select class="theme-toggle" id="siteThemeSelect" aria-label="Site appearance"><option value="system">System theme</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select>
-      </div>
-    </header>
-
-    <main class="workspace">
-      <aside class="sidebar" aria-label="Checklist library">
-        <div class="sidebar-header"><h2>Your checklists</h2><button class="button ghost-dark" id="newChecklist" type="button">+ New</button></div>
-        <nav class="checklist-list" id="checklistList" aria-label="Saved checklists"></nav>
-        <div class="sidebar-footer">
-          <button class="button ghost-dark" id="exportLibrary" type="button">Export backup</button>
-          <button class="button ghost-dark" id="importLibrary" type="button">Import backup</button>
-          <input class="sr-only" id="importFile" type="file" accept="application/json,.json">
-        </div>
-      </aside>
-
-      <section class="editor-panel workspace-editor" aria-labelledby="editorHeading">
-        <div class="panel-heading">
-          <div><p class="eyebrow">Editor</p><h2 id="editorHeading">Checklist details</h2></div>
-          <div class="actions" id="checklistActions">
-            <button class="button" id="renameChecklist" type="button">Rename</button>
-            <button class="button" id="duplicateChecklist" type="button">Duplicate</button>
-            <button class="button danger" id="deleteChecklist" type="button">Delete</button>
-          </div>
-        </div>
-        <div id="editor"></div>
-      </section>
-
-      <aside class="print-panel" aria-labelledby="printHeading">
-        <div class="print-controls">
-          <h2 id="printHeading">Print setup</h2>
-          <div class="control-grid">
-            <div class="control"><label for="paperSize">Paper</label><select id="paperSize"><option value="letter">Letter · 8.5 × 11 in</option><option value="ledger">Ledger · 11 × 17 in</option></select></div>
-            <div class="control"><label for="orientation">Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
-            <div class="control"><label for="columnCount">Columns</label><select id="columnCount"><option value="1">One column</option><option value="2">Two columns</option></select></div>
-            <div class="control"><label for="theme">Theme</label><select id="theme"><option value="industrial">Clean Industrial</option><option value="minimal">Minimal Document</option><option value="friendly">Friendly Modern</option><option value="operations">Operations Standard</option><option value="executive">Executive Brief</option><option value="technical">Technical Grid</option></select></div>
-          </div>
-          <div class="status-card" id="layoutStatus" role="status"></div>
-          <div class="overflow-choice" id="overflowChoice" aria-label="Overflow handling">
-            <button class="mode-button" id="paginateMode" type="button">Readable pages<br><span id="paginateDetail"></span></button>
-            <button class="mode-button" id="scaleMode" type="button">Fit to one sheet<br><span id="scaleDetail"></span></button>
-          </div>
-          <div class="print-actions"><button class="button primary" id="printButton" type="button">Print checklist</button></div>
-          <p class="print-reminder">In the Firefox print dialog, turn off headers and footers and leave scale at 100%. The app already sizes the sheet.</p>
-        </div>
-        <div class="preview-title"><h2>Sheet preview</h2><div class="preview-meta" id="previewMeta"></div></div>
-        <div class="preview-viewport" id="previewViewport">
-          <div class="preview-stage" id="previewStage"><div id="printRoot" aria-label="Printable checklist preview"></div></div>
-        </div>
-      </aside>
-    </main>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-  (() => {
-    'use strict';
-
-    const STORAGE_KEY = 'laminated-checklist-creator.library.v1';
-    const SCHEMA_VERSION = 1;
-    const PAPER = {
-      letter: { label: 'Letter', portrait: [8.5, 11], landscape: [11, 8.5] },
-      ledger: { label: 'Ledger', portrait: [11, 17], landscape: [17, 11] }
-    };
-    const THEME_LABELS = {
-      industrial: 'Clean Industrial',
-      minimal: 'Minimal Document',
-      friendly: 'Friendly Modern',
-      operations: 'Operations Standard',
-      executive: 'Executive Brief',
-      technical: 'Technical Grid'
-    };
-    const PRINT_THEMES = Object.keys(THEME_LABELS);
-    const DEFAULT_PREFS = { paper: 'letter', orientation: 'portrait', columns: 2, theme: 'industrial', siteTheme: 'system' };
-    const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)');
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-    const els = {
-      list: $('#checklistList'), editor: $('#editor'), actions: $('#checklistActions'), saveState: $('#saveState'),
-      newButton: $('#newChecklist'), renameButton: $('#renameChecklist'), duplicateButton: $('#duplicateChecklist'), deleteButton: $('#deleteChecklist'),
-      exportButton: $('#exportLibrary'), importButton: $('#importLibrary'), importFile: $('#importFile'),
-      paper: $('#paperSize'), orientation: $('#orientation'), columns: $('#columnCount'), theme: $('#theme'),
-      layoutStatus: $('#layoutStatus'), overflowChoice: $('#overflowChoice'), paginateMode: $('#paginateMode'), scaleMode: $('#scaleMode'),
-      paginateDetail: $('#paginateDetail'), scaleDetail: $('#scaleDetail'), printButton: $('#printButton'),
-      viewport: $('#previewViewport'), stage: $('#previewStage'), printRoot: $('#printRoot'), previewMeta: $('#previewMeta'),
-      pageRule: $('#pageRule'), toast: $('#toast'), siteThemeSelect: $('#siteThemeSelect')
-    };
-
-    let state = loadState();
-    let selectedId = state.checklists[0]?.id || null;
-    let overflowMode = null;
-    let renderTimer = null;
-    let saveTimer = null;
-    let toastTimer = null;
-    let dragState = null;
-    let lastLayout = { pages: 0, scale: 1, overflow: false };
-
-    function uid(prefix) {
-      if (window.crypto?.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
-      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    }
-
-    function now() { return new Date().toISOString(); }
-
-    function makeSample() {
-      const stamp = now();
-      return {
-        id: uid('checklist'),
-        title: 'Workshop Closing Checklist',
-        subtitle: 'Complete at the end of every shift · Initial each item with dry-erase marker',
-        createdAt: stamp,
-        updatedAt: stamp,
-        sections: [
-          { id: uid('section'), name: 'Work areas', items: [
-            { id: uid('item'), text: 'Return shared tools to their labeled storage locations.' },
-            { id: uid('item'), text: 'Clear benches and sweep floors, including beneath mobile worktables and around equipment.' },
-            { id: uid('item'), text: 'Dispose of scrap and separate recyclable material.' }
-          ]},
-          { id: uid('section'), name: 'Equipment & safety', items: [
-            { id: uid('item'), text: 'Power down machines and verify guards are in place.' },
-            { id: uid('item'), text: 'Close chemical containers and return them to approved cabinets.' },
-            { id: uid('item'), text: 'Confirm exits, eyewash stations, and fire extinguishers are unobstructed.' }
-          ]},
-          { id: uid('section'), name: 'Final walk-through', items: [
-            { id: uid('item'), text: 'Turn off task lighting and nonessential ventilation.' },
-            { id: uid('item'), text: 'Lock exterior doors and report any maintenance issue.' }
-          ]}
-        ]
-      };
-    }
-
-    function freshState() {
-      const sample = makeSample();
-      return { version: SCHEMA_VERSION, seeded: true, checklists: [sample], preferences: { ...DEFAULT_PREFS } };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return freshState();
-        const parsed = JSON.parse(raw);
-        if (!isStoredState(parsed)) throw new Error('Stored data has an unsupported shape.');
-        parsed.preferences.siteTheme ||= 'system';
-        return parsed;
-      } catch (error) {
-        console.warn('Could not load checklist data:', error);
-        return freshState();
+      .sheet-page + .sheet-page {
+        margin-top: 24px;
       }
-    }
+      .sheet-page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+      .sheet-inner {
+        position: absolute;
+        inset: var(--sheet-margin);
+        overflow: hidden;
+      }
+      .sheet-header {
+        margin-bottom: 0.18in;
+      }
+      .sheet-title {
+        margin: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.08;
+      }
+      .sheet-subtitle {
+        margin: 0.07in 0 0;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+      }
+      .sheet-columns {
+        display: grid;
+        grid-template-columns: repeat(var(--column-count), minmax(0, 1fr));
+        gap: var(--column-gap);
+        height: 100%;
+        min-height: 0;
+      }
+      .sheet-page.has-header .sheet-columns {
+        height: calc(100% - var(--header-height) - 0.18in);
+      }
+      .sheet-column {
+        min-width: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      .print-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-section-start {
+        margin-top: 0.12in;
+      }
+      .print-section-start:first-child {
+        margin-top: 0;
+      }
+      .print-section-title {
+        margin: 0 0 0.07in;
+        overflow-wrap: anywhere;
+        line-height: 1.15;
+      }
+      .print-item {
+        display: grid;
+        grid-template-columns: var(--check-size) minmax(0, 1fr);
+        gap: 0.1in;
+        align-items: start;
+        margin: 0 0 0.09in;
+        line-height: 1.28;
+      }
+      .print-checkbox {
+        width: var(--check-size);
+        height: var(--check-size);
+        margin-top: 0.01in;
+        border: var(--check-border) solid #111;
+        background: #fff;
+      }
+      .print-item-text {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .continued-item {
+        margin-top: 0.02in;
+      }
+      .fit-canvas {
+        width: 100%;
+        transform-origin: top center;
+      }
+      .fit-canvas .sheet-columns {
+        height: auto;
+      }
 
-    function isPlainObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
-    function isString(value, max = 20000) { return typeof value === 'string' && value.length <= max; }
+      .theme-industrial {
+        --sheet-margin: 0.43in;
+        --column-gap: 0.26in;
+        --check-size: 0.25in;
+        --check-border: 2.5px;
+        font-family: Arial, Helvetica, sans-serif;
+        border: 3px solid #111;
+      }
+      .theme-industrial .sheet-title {
+        font-size: 25px;
+        font-weight: 900;
+        letter-spacing: 0.035em;
+        text-transform: uppercase;
+        border-bottom: 4px solid #111;
+        padding-bottom: 0.08in;
+      }
+      .theme-industrial .sheet-subtitle {
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .theme-industrial .print-section-title {
+        padding: 0.055in 0.07in;
+        color: #fff;
+        background: #111;
+        border: 2px solid #111;
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.065em;
+        text-transform: uppercase;
+      }
+      .theme-industrial .print-item {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
 
-    function validateChecklist(value, seenIds) {
-      if (!isPlainObject(value) || !isString(value.id, 300) || !value.id || seenIds.has(value.id)) return false;
-      seenIds.add(value.id);
-      if (!isString(value.title, 500) || !isString(value.subtitle ?? '', 2000) || !Array.isArray(value.sections) || value.sections.length > 1000) return false;
-      if (value.createdAt != null && !isString(value.createdAt, 100)) return false;
-      if (value.updatedAt != null && !isString(value.updatedAt, 100)) return false;
-      for (const section of value.sections) {
-        if (!isPlainObject(section) || !isString(section.id, 300) || !section.id || seenIds.has(section.id) || !isString(section.name, 500) || !Array.isArray(section.items) || section.items.length > 5000) return false;
-        seenIds.add(section.id);
-        for (const item of section.items) {
-          if (!isPlainObject(item) || !isString(item.id, 300) || !item.id || seenIds.has(item.id) || !isString(item.text, 20000)) return false;
-          seenIds.add(item.id);
+      .theme-minimal {
+        --sheet-margin: 0.48in;
+        --column-gap: 0.34in;
+        --check-size: 0.24in;
+        --check-border: 2px;
+        font-family: Georgia, "Times New Roman", serif;
+        border: 1px solid #555;
+      }
+      .theme-minimal .sheet-title {
+        font-size: 28px;
+        font-weight: 700;
+        border-bottom: 1px solid #111;
+        padding-bottom: 0.1in;
+      }
+      .theme-minimal .sheet-subtitle {
+        font-size: 12px;
+        font-style: italic;
+      }
+      .theme-minimal .print-section-title {
+        padding-bottom: 0.04in;
+        border-bottom: 2px solid #111;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .theme-minimal .print-item {
+        font-size: 12.5px;
+      }
+
+      .theme-friendly {
+        --sheet-margin: 0.45in;
+        --column-gap: 0.29in;
+        --check-size: 0.26in;
+        --check-border: 2.5px;
+        font-family: "Trebuchet MS", Arial, sans-serif;
+        border: 2px solid #111;
+        border-radius: 0.12in;
+      }
+      .theme-friendly .sheet-title {
+        font-size: 27px;
+        font-weight: 800;
+        border-bottom: 3px double #111;
+        padding-bottom: 0.09in;
+      }
+      .theme-friendly .sheet-subtitle {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .theme-friendly .print-section-title {
+        padding: 0.055in 0.09in;
+        border: 2px solid #111;
+        border-radius: 0.06in;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .theme-friendly .print-item {
+        font-size: 13px;
+      }
+      .theme-friendly .print-checkbox {
+        border-radius: 0.045in;
+      }
+
+      .theme-operations {
+        --sheet-margin: 0.42in;
+        --column-gap: 0.25in;
+        --check-size: 0.25in;
+        --check-border: 2.25px;
+        font-family: Arial, Helvetica, sans-serif;
+        border: 1.5px solid #111;
+      }
+      .theme-operations .sheet-header {
+        padding: 0.02in 0.02in 0.1in;
+        border-bottom: 2px solid #111;
+      }
+      .theme-operations .sheet-title {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.015em;
+      }
+      .theme-operations .sheet-subtitle {
+        margin-top: 0.055in;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #333;
+      }
+      .theme-operations .print-section-title {
+        padding: 0.05in 0.075in;
+        border: 1.5px solid #111;
+        background: #e8e8e8;
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.035em;
+        text-transform: uppercase;
+      }
+      .theme-operations .print-item {
+        padding-bottom: 0.035in;
+        border-bottom: 1px solid #aaa;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .theme-executive {
+        --sheet-margin: 0.52in;
+        --column-gap: 0.38in;
+        --check-size: 0.24in;
+        --check-border: 2px;
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        border-top: 5px solid #111;
+      }
+      .theme-executive .sheet-header {
+        margin-bottom: 0.22in;
+        padding-bottom: 0.13in;
+        border-bottom: 1px solid #777;
+      }
+      .theme-executive .sheet-title {
+        font-size: 29px;
+        font-weight: 650;
+        letter-spacing: -0.018em;
+      }
+      .theme-executive .sheet-subtitle {
+        margin-top: 0.065in;
+        font-size: 11.5px;
+        color: #444;
+        letter-spacing: 0.015em;
+      }
+      .theme-executive .print-section-start {
+        margin-top: 0.17in;
+      }
+      .theme-executive .print-section-title {
+        padding: 0 0 0.045in;
+        border-bottom: 2px solid #111;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.025em;
+      }
+      .theme-executive .print-item {
+        margin-bottom: 0.105in;
+        font-size: 12.5px;
+      }
+
+      .theme-technical {
+        --sheet-margin: 0.4in;
+        --column-gap: 0.24in;
+        --check-size: 0.24in;
+        --check-border: 2.25px;
+        font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+        border: 2px solid #111;
+      }
+      .theme-technical .sheet-header {
+        padding: 0.07in 0.09in 0.1in;
+        background: #f0f0f0;
+        border-bottom: 2px solid #111;
+      }
+      .theme-technical .sheet-title {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: 0.045em;
+        text-transform: uppercase;
+      }
+      .theme-technical .sheet-subtitle {
+        margin-top: 0.045in;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .theme-technical .sheet-columns {
+        gap: 0;
+      }
+      .theme-technical .sheet-column {
+        padding: 0 0.12in;
+        border-left: 1px solid #777;
+      }
+      .theme-technical .sheet-column:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+      .theme-technical .sheet-column:last-child {
+        padding-right: 0;
+      }
+      .theme-technical .print-section-title {
+        padding: 0.045in 0.065in;
+        border-left: 5px solid #111;
+        border-bottom: 1px solid #111;
+        background: #eee;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .theme-technical .print-item {
+        margin-bottom: 0.075in;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        z-index: 20;
+        max-width: min(440px, calc(100vw - 32px));
+        padding: 10px 16px;
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        pointer-events: none;
+        color: #fff;
+        background: #17212b;
+        border-radius: 6px;
+        box-shadow: var(--shadow);
+        font-size: 13px;
+        transition:
+          opacity 0.18s,
+          transform 0.18s;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .toast.error {
+        background: #8e2525;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-site-theme="dark"] {
+        --ink: #e7edf1;
+        --muted: #a7b3bc;
+        --line: #3c4a54;
+        --soft: #202b33;
+        --panel: #1a242c;
+        --accent: #55b7c6;
+        --accent-dark: #7dcbd6;
+        --danger: #ff8585;
+        --focus: #62c5d3;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+        background: #0d1419;
+      }
+      body[data-site-theme="dark"] .topbar {
+        background: #0d151b;
+        border-bottom-color: #318b9a;
+      }
+      body[data-site-theme="dark"] .sidebar {
+        background: #151f27;
+        border-right-color: #080d11;
+      }
+      body[data-site-theme="dark"] .sidebar h2 {
+        color: #aebbc4;
+      }
+      body[data-site-theme="dark"] .library-item {
+        color: #e4ebef;
+      }
+      body[data-site-theme="dark"] .library-item:hover {
+        background: #25333d;
+      }
+      body[data-site-theme="dark"] .library-item.active {
+        color: #f1f6f8;
+        background: #30414d;
+        border-color: #657681;
+      }
+      body[data-site-theme="dark"] .sidebar-footer {
+        border-top-color: #394853;
+      }
+      body[data-site-theme="dark"] .editor-panel {
+        background: #10181e;
+      }
+      body[data-site-theme="dark"] .button {
+        color: var(--ink);
+        background: #202c34;
+        border-color: #50606b;
+      }
+      body[data-site-theme="dark"] .button:hover {
+        background: #2a3943;
+        border-color: #71818c;
+      }
+      body[data-site-theme="dark"] .button.primary {
+        color: #071114;
+        background: #61c0ce;
+        border-color: #61c0ce;
+      }
+      body[data-site-theme="dark"] .button.primary:hover {
+        background: #83d3dd;
+      }
+      body[data-site-theme="dark"] .button.danger {
+        color: #ff9595;
+        border-color: #815454;
+      }
+      body[data-site-theme="dark"] .button.ghost-dark {
+        color: #e8eef2;
+        background: transparent;
+        border-color: #667984;
+      }
+      body[data-site-theme="dark"] .button.ghost-dark:hover {
+        background: #293944;
+      }
+      body[data-site-theme="dark"] .icon-button {
+        color: #aab6be;
+      }
+      body[data-site-theme="dark"] .icon-button:hover {
+        color: #f2f7f9;
+        background: #2b3942;
+        border-color: #53616b;
+      }
+      body[data-site-theme="dark"] .icon-button.delete:hover {
+        color: #ff9797;
+        background: #3b2427;
+        border-color: #71464a;
+      }
+      body[data-site-theme="dark"] .title-card,
+      body[data-site-theme="dark"] .section-card,
+      body[data-site-theme="dark"] .empty-card {
+        background: #1a242c;
+        border-color: #35434d;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+      }
+      body[data-site-theme="dark"] .field-label {
+        color: #9fabb4;
+      }
+      body[data-site-theme="dark"] .title-input:hover,
+      body[data-site-theme="dark"] .subtitle-input:hover,
+      body[data-site-theme="dark"] .section-name:hover,
+      body[data-site-theme="dark"] .item-text:hover {
+        border-color: #485761;
+        background: #202b33;
+      }
+      body[data-site-theme="dark"] .title-input:focus,
+      body[data-site-theme="dark"] .subtitle-input:focus,
+      body[data-site-theme="dark"] .section-name:focus,
+      body[data-site-theme="dark"] .item-text:focus {
+        border-color: var(--focus);
+        background: #121b21;
+        outline-color: rgba(98, 197, 211, 0.18);
+      }
+      body[data-site-theme="dark"] .subtitle-input {
+        color: #b5c0c7;
+      }
+      body[data-site-theme="dark"] .section-head {
+        background: #222e37;
+        border-bottom-color: #394750;
+      }
+      body[data-site-theme="dark"] .drag-handle {
+        color: #98a6af;
+      }
+      body[data-site-theme="dark"] .drag-handle:hover {
+        color: #8ed7e1;
+        background: #30414b;
+      }
+      body[data-site-theme="dark"] .item-dragging .item-drop-end {
+        border-color: #657680;
+      }
+      body[data-site-theme="dark"] .item-dragging .item-drop-end.drag-over {
+        border-color: var(--accent);
+        background: #213940;
+      }
+      body[data-site-theme="dark"] .editor-checkbox {
+        border-color: #a9b6be;
+      }
+      body[data-site-theme="dark"] .print-panel {
+        background: #11191f;
+        border-left-color: #34424b;
+      }
+      body[data-site-theme="dark"] .print-controls {
+        background: #1a242c;
+        border-color: #3b4953;
+      }
+      body[data-site-theme="dark"] .control label {
+        color: #a9b5bd;
+      }
+      body[data-site-theme="dark"] .control select {
+        color: #e7edf1;
+        background: #111a20;
+        border-color: #53626c;
+      }
+      body[data-site-theme="dark"] .status-card {
+        background: #202c34;
+        border-color: #4a5963;
+      }
+      body[data-site-theme="dark"] .status-card.overflow {
+        background: #30291c;
+        border-color: #957043;
+      }
+      body[data-site-theme="dark"] .mode-button {
+        color: #e7edf1;
+        background: #172128;
+        border-color: #53616b;
+      }
+      body[data-site-theme="dark"] .mode-button.selected {
+        background: #17323a;
+        border-color: #62c5d3;
+        box-shadow: inset 0 0 0 1px #62c5d3;
+      }
+      body[data-site-theme="dark"] .print-reminder,
+      body[data-site-theme="dark"] .preview-meta {
+        color: #a4b0b8;
+      }
+      body[data-site-theme="dark"] .preview-viewport {
+        background: #070b0e;
+        border-color: #34414a;
+        box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.7);
+      }
+      body[data-site-theme="dark"] .sheet-page {
+        color: #111;
+        background: #fff;
+      }
+
+      @media (max-width: 1180px) {
+        .workspace {
+          grid-template-columns: 220px minmax(430px, 1fr);
+        }
+        .print-panel {
+          grid-column: 1 / -1;
+          border-left: 0;
+          border-top: 1px solid #c4ccd2;
+        }
+        .preview-viewport {
+          min-height: 520px;
         }
       }
-      return true;
-    }
-
-    function validPreferences(value) {
-      return isPlainObject(value) && ['letter', 'ledger'].includes(value.paper) && ['portrait', 'landscape'].includes(value.orientation) && [1, 2].includes(Number(value.columns)) && PRINT_THEMES.includes(value.theme) && (value.siteTheme == null || ['system', 'light', 'dark'].includes(value.siteTheme));
-    }
-
-    function isStoredState(value) {
-      if (!isPlainObject(value) || value.version !== SCHEMA_VERSION || typeof value.seeded !== 'boolean' || !Array.isArray(value.checklists) || value.checklists.length > 5000 || !validPreferences(value.preferences)) return false;
-      const seen = new Set();
-      return value.checklists.every(checklist => validateChecklist(checklist, seen));
-    }
-
-    function validateImport(value) {
-      if (!isPlainObject(value)) return 'The file does not contain a checklist library.';
-      if (value.version !== SCHEMA_VERSION) return `Unsupported schema version: ${String(value.version)}. This app supports version ${SCHEMA_VERSION}.`;
-      if (!Array.isArray(value.checklists)) return 'The checklist list is missing or invalid.';
-      if (value.checklists.length > 5000) return 'The file contains too many checklists.';
-      const seen = new Set();
-      for (const checklist of value.checklists) if (!validateChecklist(checklist, seen)) return 'A checklist is malformed or the file contains duplicated IDs.';
-      if (value.preferences != null && !validPreferences(value.preferences)) return 'The saved print preferences are invalid.';
-      return null;
-    }
-
-    function save(immediate = false) {
-      clearTimeout(saveTimer);
-      els.saveState.textContent = 'Saving…';
-      const perform = () => {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          els.saveState.textContent = 'Saved in this browser';
-        } catch (error) {
-          els.saveState.textContent = 'Could not save';
-          showToast('Browser storage is unavailable or full.', true);
+      @media (max-width: 760px) {
+        .topbar {
+          height: auto;
+          min-height: 60px;
+          padding: 12px 15px;
         }
-      };
-      if (immediate) perform(); else saveTimer = setTimeout(perform, 180);
-    }
-
-    function selectedChecklist() { return state.checklists.find(item => item.id === selectedId) || null; }
-    function touchChecklist(checklist) { checklist.updatedAt = now(); save(); schedulePreview(); }
-
-    function showToast(message, isError = false) {
-      clearTimeout(toastTimer);
-      els.toast.textContent = message;
-      els.toast.classList.toggle('error', isError);
-      els.toast.classList.add('show');
-      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 3600);
-    }
-
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
-    }
-
-    function renderLibrary() {
-      if (!state.checklists.length) {
-        els.list.innerHTML = '<div style="padding:10px 5px;color:#aebac3;font-size:13px">No checklists yet.</div>';
-      } else {
-        els.list.innerHTML = state.checklists.map(checklist => `<button type="button" class="library-item${checklist.id === selectedId ? ' active' : ''}" data-select-id="${escapeHtml(checklist.id)}" title="${escapeHtml(checklist.title || 'Untitled checklist')}">${escapeHtml(checklist.title || 'Untitled checklist')}</button>`).join('');
+        .save-state {
+          display: none;
+        }
+        .workspace {
+          display: block;
+        }
+        .sidebar {
+          padding: 13px;
+        }
+        .checklist-list {
+          display: flex;
+          overflow-x: auto;
+        }
+        .library-item {
+          width: auto;
+          min-width: 170px;
+        }
+        .sidebar-footer {
+          grid-template-columns: 1fr 1fr;
+        }
+        .editor-panel {
+          padding: 22px 14px 40px;
+        }
+        .panel-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .actions {
+          justify-content: flex-start;
+        }
+        .print-panel {
+          padding: 16px 10px 30px;
+        }
       }
-      els.actions.hidden = !selectedChecklist();
-    }
 
-    function renderEditor() {
-      const checklist = selectedChecklist();
-      if (!checklist) {
-        els.editor.innerHTML = '<div class="empty-card"><h3>Create your first checklist</h3><p>Your library is empty. Start a checklist, then add sections and tasks.</p><button class="button primary" type="button" data-create-empty>Create checklist</button></div>';
-        els.actions.hidden = true;
-        return;
+      @media print {
+        @page {
+          margin: 0;
+        }
+        html,
+        body {
+          color-scheme: light !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #fff !important;
+        }
+        .topbar,
+        .sidebar,
+        .workspace-editor,
+        .print-controls,
+        .preview-title,
+        .toast {
+          display: none !important;
+        }
+        #printRoot {
+          position: static !important;
+          width: auto !important;
+          height: auto !important;
+          transform: none !important;
+        }
+        .app-shell,
+        .workspace,
+        .print-panel,
+        .preview-viewport,
+        .preview-stage {
+          position: static !important;
+          width: auto !important;
+          height: auto !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          overflow: visible !important;
+          transform: none !important;
+        }
+        .sheet-page {
+          margin: 0 !important;
+          box-shadow: none !important;
+        }
       }
-      els.actions.hidden = false;
-      els.editor.innerHTML = `
+    </style>
+    <style id="pageRule">
+      @page {
+        size: letter portrait;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✓</span>
+          <h1>Laminated Checklist Creator</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="save-state" id="saveState" role="status">Saved in this browser</div>
+          <label class="sr-only" for="siteThemeSelect">Site appearance</label>
+          <select class="theme-toggle" id="siteThemeSelect" aria-label="Site appearance">
+            <option value="system">System theme</option>
+            <option value="light">Light mode</option>
+            <option value="dark">Dark mode</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Checklist library">
+          <div class="sidebar-header">
+            <h2>Your checklists</h2>
+            <button class="button ghost-dark" id="newChecklist" type="button">+ New</button>
+          </div>
+          <nav class="checklist-list" id="checklistList" aria-label="Saved checklists"></nav>
+          <div class="sidebar-footer">
+            <button class="button ghost-dark" id="exportLibrary" type="button">
+              Export backup
+            </button>
+            <button class="button ghost-dark" id="importLibrary" type="button">
+              Import backup
+            </button>
+            <input class="sr-only" id="importFile" type="file" accept="application/json,.json" />
+          </div>
+        </aside>
+
+        <section class="editor-panel workspace-editor" aria-labelledby="editorHeading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Editor</p>
+              <h2 id="editorHeading">Checklist details</h2>
+            </div>
+            <div class="actions" id="checklistActions">
+              <button class="button" id="renameChecklist" type="button">Rename</button>
+              <button class="button" id="duplicateChecklist" type="button">Duplicate</button>
+              <button class="button danger" id="deleteChecklist" type="button">Delete</button>
+            </div>
+          </div>
+          <div id="editor"></div>
+        </section>
+
+        <aside class="print-panel" aria-labelledby="printHeading">
+          <div class="print-controls">
+            <h2 id="printHeading">Print setup</h2>
+            <div class="control-grid">
+              <div class="control">
+                <label for="paperSize">Paper</label
+                ><select id="paperSize">
+                  <option value="letter">Letter · 8.5 × 11 in</option>
+                  <option value="ledger">Ledger · 11 × 17 in</option>
+                </select>
+              </div>
+              <div class="control">
+                <label for="orientation">Orientation</label
+                ><select id="orientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </div>
+              <div class="control">
+                <label for="columnCount">Columns</label
+                ><select id="columnCount">
+                  <option value="1">One column</option>
+                  <option value="2">Two columns</option>
+                </select>
+              </div>
+              <div class="control">
+                <label for="theme">Theme</label
+                ><select id="theme">
+                  <option value="industrial">Clean Industrial</option>
+                  <option value="minimal">Minimal Document</option>
+                  <option value="friendly">Friendly Modern</option>
+                  <option value="operations">Operations Standard</option>
+                  <option value="executive">Executive Brief</option>
+                  <option value="technical">Technical Grid</option>
+                </select>
+              </div>
+            </div>
+            <div class="status-card" id="layoutStatus" role="status"></div>
+            <div class="overflow-choice" id="overflowChoice" aria-label="Overflow handling">
+              <button class="mode-button" id="paginateMode" type="button">
+                Readable pages<br /><span id="paginateDetail"></span>
+              </button>
+              <button class="mode-button" id="scaleMode" type="button">
+                Fit to one sheet<br /><span id="scaleDetail"></span>
+              </button>
+            </div>
+            <div class="print-actions">
+              <button class="button primary" id="printButton" type="button">Print checklist</button>
+            </div>
+            <p class="print-reminder">
+              In the Firefox print dialog, turn off headers and footers and leave scale at 100%. The
+              app already sizes the sheet.
+            </p>
+          </div>
+          <div class="preview-title">
+            <h2>Sheet preview</h2>
+            <div class="preview-meta" id="previewMeta"></div>
+          </div>
+          <div class="preview-viewport" id="previewViewport">
+            <div class="preview-stage" id="previewStage">
+              <div id="printRoot" aria-label="Printable checklist preview"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEY = "laminated-checklist-creator.library.v1";
+        const SCHEMA_VERSION = 1;
+        const PAPER = {
+          letter: { label: "Letter", portrait: [8.5, 11], landscape: [11, 8.5] },
+          ledger: { label: "Ledger", portrait: [11, 17], landscape: [17, 11] },
+        };
+        const THEME_LABELS = {
+          industrial: "Clean Industrial",
+          minimal: "Minimal Document",
+          friendly: "Friendly Modern",
+          operations: "Operations Standard",
+          executive: "Executive Brief",
+          technical: "Technical Grid",
+        };
+        const PRINT_THEMES = Object.keys(THEME_LABELS);
+        const DEFAULT_PREFS = {
+          paper: "letter",
+          orientation: "portrait",
+          columns: 2,
+          theme: "industrial",
+          siteTheme: "system",
+        };
+        const systemDarkMode = window.matchMedia("(prefers-color-scheme: dark)");
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+        const els = {
+          list: $("#checklistList"),
+          editor: $("#editor"),
+          actions: $("#checklistActions"),
+          saveState: $("#saveState"),
+          newButton: $("#newChecklist"),
+          renameButton: $("#renameChecklist"),
+          duplicateButton: $("#duplicateChecklist"),
+          deleteButton: $("#deleteChecklist"),
+          exportButton: $("#exportLibrary"),
+          importButton: $("#importLibrary"),
+          importFile: $("#importFile"),
+          paper: $("#paperSize"),
+          orientation: $("#orientation"),
+          columns: $("#columnCount"),
+          theme: $("#theme"),
+          layoutStatus: $("#layoutStatus"),
+          overflowChoice: $("#overflowChoice"),
+          paginateMode: $("#paginateMode"),
+          scaleMode: $("#scaleMode"),
+          paginateDetail: $("#paginateDetail"),
+          scaleDetail: $("#scaleDetail"),
+          printButton: $("#printButton"),
+          viewport: $("#previewViewport"),
+          stage: $("#previewStage"),
+          printRoot: $("#printRoot"),
+          previewMeta: $("#previewMeta"),
+          pageRule: $("#pageRule"),
+          toast: $("#toast"),
+          siteThemeSelect: $("#siteThemeSelect"),
+        };
+
+        let state = loadState();
+        let selectedId = state.checklists[0]?.id || null;
+        let overflowMode = null;
+        let renderTimer = null;
+        let saveTimer = null;
+        let toastTimer = null;
+        let dragState = null;
+        let lastLayout = { pages: 0, scale: 1, overflow: false };
+
+        function uid(prefix) {
+          if (window.crypto?.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
+          return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+        }
+
+        function now() {
+          return new Date().toISOString();
+        }
+
+        function makeSample() {
+          const stamp = now();
+          return {
+            id: uid("checklist"),
+            title: "Workshop Closing Checklist",
+            subtitle:
+              "Complete at the end of every shift · Initial each item with dry-erase marker",
+            createdAt: stamp,
+            updatedAt: stamp,
+            sections: [
+              {
+                id: uid("section"),
+                name: "Work areas",
+                items: [
+                  {
+                    id: uid("item"),
+                    text: "Return shared tools to their labeled storage locations.",
+                  },
+                  {
+                    id: uid("item"),
+                    text: "Clear benches and sweep floors, including beneath mobile worktables and around equipment.",
+                  },
+                  { id: uid("item"), text: "Dispose of scrap and separate recyclable material." },
+                ],
+              },
+              {
+                id: uid("section"),
+                name: "Equipment & safety",
+                items: [
+                  { id: uid("item"), text: "Power down machines and verify guards are in place." },
+                  {
+                    id: uid("item"),
+                    text: "Close chemical containers and return them to approved cabinets.",
+                  },
+                  {
+                    id: uid("item"),
+                    text: "Confirm exits, eyewash stations, and fire extinguishers are unobstructed.",
+                  },
+                ],
+              },
+              {
+                id: uid("section"),
+                name: "Final walk-through",
+                items: [
+                  { id: uid("item"), text: "Turn off task lighting and nonessential ventilation." },
+                  {
+                    id: uid("item"),
+                    text: "Lock exterior doors and report any maintenance issue.",
+                  },
+                ],
+              },
+            ],
+          };
+        }
+
+        function freshState() {
+          const sample = makeSample();
+          return {
+            version: SCHEMA_VERSION,
+            seeded: true,
+            checklists: [sample],
+            preferences: { ...DEFAULT_PREFS },
+          };
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return freshState();
+            const parsed = JSON.parse(raw);
+            if (!isStoredState(parsed)) throw new Error("Stored data has an unsupported shape.");
+            parsed.preferences.siteTheme ||= "system";
+            return parsed;
+          } catch (error) {
+            console.warn("Could not load checklist data:", error);
+            return freshState();
+          }
+        }
+
+        function isPlainObject(value) {
+          return !!value && typeof value === "object" && !Array.isArray(value);
+        }
+        function isString(value, max = 20000) {
+          return typeof value === "string" && value.length <= max;
+        }
+
+        function validateChecklist(value, seenIds) {
+          if (
+            !isPlainObject(value) ||
+            !isString(value.id, 300) ||
+            !value.id ||
+            seenIds.has(value.id)
+          )
+            return false;
+          seenIds.add(value.id);
+          if (
+            !isString(value.title, 500) ||
+            !isString(value.subtitle ?? "", 2000) ||
+            !Array.isArray(value.sections) ||
+            value.sections.length > 1000
+          )
+            return false;
+          if (value.createdAt != null && !isString(value.createdAt, 100)) return false;
+          if (value.updatedAt != null && !isString(value.updatedAt, 100)) return false;
+          for (const section of value.sections) {
+            if (
+              !isPlainObject(section) ||
+              !isString(section.id, 300) ||
+              !section.id ||
+              seenIds.has(section.id) ||
+              !isString(section.name, 500) ||
+              !Array.isArray(section.items) ||
+              section.items.length > 5000
+            )
+              return false;
+            seenIds.add(section.id);
+            for (const item of section.items) {
+              if (
+                !isPlainObject(item) ||
+                !isString(item.id, 300) ||
+                !item.id ||
+                seenIds.has(item.id) ||
+                !isString(item.text, 20000)
+              )
+                return false;
+              seenIds.add(item.id);
+            }
+          }
+          return true;
+        }
+
+        function validPreferences(value) {
+          return (
+            isPlainObject(value) &&
+            ["letter", "ledger"].includes(value.paper) &&
+            ["portrait", "landscape"].includes(value.orientation) &&
+            [1, 2].includes(Number(value.columns)) &&
+            PRINT_THEMES.includes(value.theme) &&
+            (value.siteTheme == null || ["system", "light", "dark"].includes(value.siteTheme))
+          );
+        }
+
+        function isStoredState(value) {
+          if (
+            !isPlainObject(value) ||
+            value.version !== SCHEMA_VERSION ||
+            typeof value.seeded !== "boolean" ||
+            !Array.isArray(value.checklists) ||
+            value.checklists.length > 5000 ||
+            !validPreferences(value.preferences)
+          )
+            return false;
+          const seen = new Set();
+          return value.checklists.every((checklist) => validateChecklist(checklist, seen));
+        }
+
+        function validateImport(value) {
+          if (!isPlainObject(value)) return "The file does not contain a checklist library.";
+          if (value.version !== SCHEMA_VERSION)
+            return `Unsupported schema version: ${String(value.version)}. This app supports version ${SCHEMA_VERSION}.`;
+          if (!Array.isArray(value.checklists)) return "The checklist list is missing or invalid.";
+          if (value.checklists.length > 5000) return "The file contains too many checklists.";
+          const seen = new Set();
+          for (const checklist of value.checklists)
+            if (!validateChecklist(checklist, seen))
+              return "A checklist is malformed or the file contains duplicated IDs.";
+          if (value.preferences != null && !validPreferences(value.preferences))
+            return "The saved print preferences are invalid.";
+          return null;
+        }
+
+        function save(immediate = false) {
+          clearTimeout(saveTimer);
+          els.saveState.textContent = "Saving…";
+          const perform = () => {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              els.saveState.textContent = "Saved in this browser";
+            } catch (error) {
+              els.saveState.textContent = "Could not save";
+              showToast("Browser storage is unavailable or full.", true);
+            }
+          };
+          if (immediate) perform();
+          else saveTimer = setTimeout(perform, 180);
+        }
+
+        function selectedChecklist() {
+          return state.checklists.find((item) => item.id === selectedId) || null;
+        }
+        function touchChecklist(checklist) {
+          checklist.updatedAt = now();
+          save();
+          schedulePreview();
+        }
+
+        function showToast(message, isError = false) {
+          clearTimeout(toastTimer);
+          els.toast.textContent = message;
+          els.toast.classList.toggle("error", isError);
+          els.toast.classList.add("show");
+          toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3600);
+        }
+
+        function escapeHtml(value) {
+          return String(value).replace(
+            /[&<>'"]/g,
+            (char) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char],
+          );
+        }
+
+        function renderLibrary() {
+          if (!state.checklists.length) {
+            els.list.innerHTML =
+              '<div style="padding:10px 5px;color:#aebac3;font-size:13px">No checklists yet.</div>';
+          } else {
+            els.list.innerHTML = state.checklists
+              .map(
+                (checklist) =>
+                  `<button type="button" class="library-item${checklist.id === selectedId ? " active" : ""}" data-select-id="${escapeHtml(checklist.id)}" title="${escapeHtml(checklist.title || "Untitled checklist")}">${escapeHtml(checklist.title || "Untitled checklist")}</button>`,
+              )
+              .join("");
+          }
+          els.actions.hidden = !selectedChecklist();
+        }
+
+        function renderEditor() {
+          const checklist = selectedChecklist();
+          if (!checklist) {
+            els.editor.innerHTML =
+              '<div class="empty-card"><h3>Create your first checklist</h3><p>Your library is empty. Start a checklist, then add sections and tasks.</p><button class="button primary" type="button" data-create-empty>Create checklist</button></div>';
+            els.actions.hidden = true;
+            return;
+          }
+          els.actions.hidden = false;
+          els.editor.innerHTML = `
         <div class="title-card">
           <label class="field-label" for="checklistTitle">Checklist title</label>
           <input class="title-input" id="checklistTitle" data-field="title" maxlength="500" value="${escapeHtml(checklist.title)}" placeholder="Untitled checklist">
           <label class="field-label sr-only" for="checklistSubtitle">Subtitle</label>
-          <input class="subtitle-input" id="checklistSubtitle" data-field="subtitle" maxlength="2000" value="${escapeHtml(checklist.subtitle || '')}" placeholder="Optional subtitle or instructions">
+          <input class="subtitle-input" id="checklistSubtitle" data-field="subtitle" maxlength="2000" value="${escapeHtml(checklist.subtitle || "")}" placeholder="Optional subtitle or instructions">
         </div>
         <div class="sections-list" id="sectionsList">
-          ${checklist.sections.map(sectionTemplate).join('')}
+          ${checklist.sections.map(sectionTemplate).join("")}
         </div>
         <button class="button add-section" type="button" data-add-section>+ Add section</button>`;
-      autoGrowAll();
-    }
+          autoGrowAll();
+        }
 
-    function sectionTemplate(section) {
-      return `<article class="section-card" data-section-id="${escapeHtml(section.id)}">
+        function sectionTemplate(section) {
+          return `<article class="section-card" data-section-id="${escapeHtml(section.id)}">
         <div class="section-head">
           <button class="drag-handle" draggable="true" data-drag-section="${escapeHtml(section.id)}" type="button" title="Drag to reorder section" aria-label="Drag to reorder section">⠿</button>
           <input class="section-name" data-section-name maxlength="500" value="${escapeHtml(section.name)}" placeholder="Section name" aria-label="Section name">
           <button class="icon-button delete" data-delete-section type="button" title="Delete section" aria-label="Delete section">×</button>
         </div>
         <div class="items-list" data-items-for="${escapeHtml(section.id)}">
-          ${section.items.map(item => itemTemplate(item)).join('')}
+          ${section.items.map((item) => itemTemplate(item)).join("")}
           <div class="item-drop-end" data-item-drop-end aria-hidden="true"></div>
         </div>
         <div class="section-foot"><button class="text-button" type="button" data-add-item>+ Add task</button></div>
       </article>`;
-    }
+        }
 
-    function itemTemplate(item) {
-      return `<div class="item-row" data-item-id="${escapeHtml(item.id)}">
+        function itemTemplate(item) {
+          return `<div class="item-row" data-item-id="${escapeHtml(item.id)}">
         <button class="drag-handle" draggable="true" data-drag-item="${escapeHtml(item.id)}" type="button" title="Drag to move task" aria-label="Drag to move task">⠿</button>
         <span class="editor-checkbox" aria-hidden="true"></span>
         <textarea class="item-text" data-item-text rows="1" maxlength="20000" placeholder="Task text" aria-label="Task text">${escapeHtml(item.text)}</textarea>
         <button class="icon-button delete" data-delete-item type="button" title="Delete task" aria-label="Delete task">×</button>
       </div>`;
-    }
-
-    function autoGrow(textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${Math.max(42, textarea.scrollHeight)}px`;
-    }
-    function autoGrowAll() { $$('.item-text', els.editor).forEach(autoGrow); }
-
-    function makeBlankChecklist(title = 'Untitled Checklist') {
-      const stamp = now();
-      return { id: uid('checklist'), title, subtitle: '', createdAt: stamp, updatedAt: stamp, sections: [{ id: uid('section'), name: 'Section 1', items: [{ id: uid('item'), text: '' }] }] };
-    }
-
-    function createChecklist() {
-      const checklist = makeBlankChecklist(`Checklist ${state.checklists.length + 1}`);
-      state.checklists.push(checklist);
-      selectedId = checklist.id;
-      save(true);
-      renderAll();
-      requestAnimationFrame(() => { $('#checklistTitle')?.select(); });
-    }
-
-    function renameChecklist() { $('#checklistTitle')?.focus(); $('#checklistTitle')?.select(); }
-
-    function duplicateChecklist() {
-      const original = selectedChecklist();
-      if (!original) return;
-      const copy = cloneChecklistWithNewIds(original);
-      copy.title = `${original.title || 'Untitled checklist'} — Copy`;
-      state.checklists.push(copy);
-      selectedId = copy.id;
-      save(true);
-      renderAll();
-      showToast('Checklist duplicated.');
-    }
-
-    function cloneChecklistWithNewIds(source) {
-      const stamp = now();
-      return {
-        id: uid('checklist'), title: source.title, subtitle: source.subtitle || '', createdAt: stamp, updatedAt: stamp,
-        sections: source.sections.map(section => ({ id: uid('section'), name: section.name, items: section.items.map(item => ({ id: uid('item'), text: item.text })) }))
-      };
-    }
-
-    function deleteChecklist() {
-      const checklist = selectedChecklist();
-      if (!checklist || !confirm(`Delete “${checklist.title || 'Untitled checklist'}”? This cannot be undone.`)) return;
-      const index = state.checklists.findIndex(item => item.id === checklist.id);
-      state.checklists.splice(index, 1);
-      selectedId = state.checklists[index]?.id || state.checklists[index - 1]?.id || null;
-      save(true);
-      renderAll();
-      showToast('Checklist deleted.');
-    }
-
-    function findSection(id) { return selectedChecklist()?.sections.find(section => section.id === id); }
-    function locateItem(id) {
-      const checklist = selectedChecklist();
-      if (!checklist) return null;
-      for (const section of checklist.sections) {
-        const index = section.items.findIndex(item => item.id === id);
-        if (index >= 0) return { section, index, item: section.items[index] };
-      }
-      return null;
-    }
-
-    function addSection() {
-      const checklist = selectedChecklist();
-      if (!checklist) return;
-      const section = { id: uid('section'), name: `Section ${checklist.sections.length + 1}`, items: [{ id: uid('item'), text: '' }] };
-      checklist.sections.push(section);
-      touchChecklist(checklist);
-      renderEditor();
-      requestAnimationFrame(() => $(`[data-section-id="${CSS.escape(section.id)}"] .section-name`)?.select());
-    }
-
-    function addItem(sectionId) {
-      const checklist = selectedChecklist();
-      const section = findSection(sectionId);
-      if (!checklist || !section) return;
-      const item = { id: uid('item'), text: '' };
-      section.items.push(item);
-      touchChecklist(checklist);
-      renderEditor();
-      requestAnimationFrame(() => $(`[data-item-id="${CSS.escape(item.id)}"] textarea`)?.focus());
-    }
-
-    function deleteSection(sectionId) {
-      const checklist = selectedChecklist();
-      const section = findSection(sectionId);
-      if (!checklist || !section || !confirm(`Delete the section “${section.name || 'Untitled section'}” and all its tasks?`)) return;
-      checklist.sections = checklist.sections.filter(item => item.id !== sectionId);
-      touchChecklist(checklist);
-      renderEditor();
-    }
-
-    function deleteItem(itemId) {
-      const checklist = selectedChecklist();
-      const found = locateItem(itemId);
-      if (!checklist || !found) return;
-      found.section.items.splice(found.index, 1);
-      touchChecklist(checklist);
-      renderEditor();
-    }
-
-    function reorderSection(sourceId, targetId, after) {
-      const checklist = selectedChecklist();
-      if (!checklist || sourceId === targetId) return;
-      const sourceIndex = checklist.sections.findIndex(section => section.id === sourceId);
-      if (sourceIndex < 0) return;
-      const [source] = checklist.sections.splice(sourceIndex, 1);
-      let targetIndex = checklist.sections.findIndex(section => section.id === targetId);
-      if (targetIndex < 0) targetIndex = checklist.sections.length;
-      else if (after) targetIndex += 1;
-      checklist.sections.splice(targetIndex, 0, source);
-      touchChecklist(checklist);
-      renderEditor();
-    }
-
-    function moveItem(itemId, destinationSectionId, targetItemId, after) {
-      const checklist = selectedChecklist();
-      const found = locateItem(itemId);
-      const destination = findSection(destinationSectionId);
-      if (!checklist || !found || !destination) return;
-      if (itemId === targetItemId) return;
-      found.section.items.splice(found.index, 1);
-      let targetIndex = targetItemId ? destination.items.findIndex(item => item.id === targetItemId) : destination.items.length;
-      if (targetIndex < 0) targetIndex = destination.items.length;
-      else if (after) targetIndex += 1;
-      destination.items.splice(targetIndex, 0, found.item);
-      touchChecklist(checklist);
-      renderEditor();
-    }
-
-    function itemDropList(target) {
-      const direct = target.closest('[data-items-for]');
-      if (direct) return direct;
-      const footer = target.closest('.section-foot');
-      return footer?.closest('[data-section-id]')?.querySelector('[data-items-for]') || null;
-    }
-
-    function itemDropPosition(list, clientY) {
-      const rows = [...list.querySelectorAll(':scope > [data-item-id]')];
-      for (const row of rows) {
-        const rect = row.getBoundingClientRect();
-        if (clientY < rect.top + rect.height / 2) return { row, after: false };
-      }
-      return { row: rows.at(-1) || null, after: true };
-    }
-
-    function clearDragIndicators() {
-      $$('.drag-over, .drag-before, .drag-after', els.editor).forEach(element => element.classList.remove('drag-over', 'drag-before', 'drag-after'));
-    }
-
-    function finishDrag() {
-      dragState = null;
-      els.editor.classList.remove('item-dragging');
-      clearDragIndicators();
-      $$('.drag-source', els.editor).forEach(element => element.classList.remove('drag-source'));
-    }
-
-    function exportLibrary() {
-      const payload = { ...state, exportedAt: now(), app: 'Laminated Checklist Creator' };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `laminated-checklists-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Backup exported.');
-    }
-
-    async function importLibrary(file) {
-      if (!file) return;
-      try {
-        const text = await file.text();
-        let parsed;
-        try { parsed = JSON.parse(text); } catch { throw new Error('The selected file is not valid JSON.'); }
-        const problem = validateImport(parsed);
-        if (problem) throw new Error(problem);
-        const imported = parsed.checklists.map(cloneChecklistWithNewIds);
-        state.checklists.push(...imported);
-        if (parsed.preferences) state.preferences = { ...state.preferences, ...parsed.preferences, columns: Number(parsed.preferences.columns), siteTheme: parsed.preferences.siteTheme || state.preferences.siteTheme || 'system' };
-        if (imported.length) selectedId = imported[0].id;
-        save(true);
-        syncControls();
-        renderAll();
-        showToast(`Imported ${imported.length} checklist${imported.length === 1 ? '' : 's'} without replacing existing data.`);
-      } catch (error) {
-        showToast(`Import failed: ${error.message}`, true);
-      } finally {
-        els.importFile.value = '';
-      }
-    }
-
-    function syncControls() {
-      els.paper.value = state.preferences.paper;
-      els.orientation.value = state.preferences.orientation;
-      els.columns.value = String(state.preferences.columns);
-      els.theme.value = state.preferences.theme;
-      applySiteTheme();
-    }
-
-    function updatePreferences() {
-      state.preferences = { paper: els.paper.value, orientation: els.orientation.value, columns: Number(els.columns.value), theme: els.theme.value, siteTheme: state.preferences.siteTheme || 'system' };
-      overflowMode = null;
-      save();
-      renderPreview();
-    }
-
-    function applySiteTheme() {
-      const preference = state.preferences.siteTheme || 'system';
-      const dark = preference === 'dark' || (preference === 'system' && systemDarkMode.matches);
-      document.body.dataset.siteTheme = dark ? 'dark' : 'light';
-      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      els.siteThemeSelect.value = preference;
-      els.siteThemeSelect.title = preference === 'system' ? `Following system theme (${dark ? 'dark' : 'light'})` : `Using ${preference} mode`;
-    }
-
-    function updateSiteTheme() {
-      state.preferences.siteTheme = els.siteThemeSelect.value;
-      applySiteTheme();
-      save(true);
-    }
-
-    function pageDimensions() {
-      const dims = PAPER[state.preferences.paper][state.preferences.orientation];
-      return { width: dims[0], height: dims[1] };
-    }
-
-    function applyPageVariables() {
-      const { width, height } = pageDimensions();
-      els.printRoot.style.setProperty('--sheet-width', `${width}in`);
-      els.printRoot.style.setProperty('--sheet-height', `${height}in`);
-      els.printRoot.style.setProperty('--column-count', String(state.preferences.columns));
-      els.pageRule.textContent = `@page { size: ${PAPER[state.preferences.paper].label.toLowerCase()} ${state.preferences.orientation}; margin: 0; }`;
-      return { width, height };
-    }
-
-    function makeHeader(checklist) {
-      const header = document.createElement('header');
-      header.className = 'sheet-header';
-      const title = document.createElement('h1');
-      title.className = 'sheet-title';
-      title.textContent = checklist.title || 'Untitled Checklist';
-      header.append(title);
-      if (checklist.subtitle) {
-        const subtitle = document.createElement('p');
-        subtitle.className = 'sheet-subtitle';
-        subtitle.textContent = checklist.subtitle;
-        header.append(subtitle);
-      }
-      return header;
-    }
-
-    function makeItem(item) {
-      const row = document.createElement('div');
-      row.className = 'print-item';
-      const box = document.createElement('span');
-      box.className = 'print-checkbox';
-      box.setAttribute('aria-hidden', 'true');
-      const text = document.createElement('div');
-      text.className = 'print-item-text';
-      text.textContent = item.text || ' ';
-      row.append(box, text);
-      return row;
-    }
-
-    function printableBlocks(checklist) {
-      const blocks = [];
-      for (const section of checklist.sections) {
-        const start = document.createElement('section');
-        start.className = 'print-block print-section-start';
-        const heading = document.createElement('h2');
-        heading.className = 'print-section-title';
-        heading.textContent = section.name || 'Untitled section';
-        start.append(heading);
-        if (section.items[0]) start.append(makeItem(section.items[0]));
-        blocks.push(start);
-        for (const item of section.items.slice(1)) {
-          const wrapper = document.createElement('div');
-          wrapper.className = 'print-block continued-item';
-          wrapper.append(makeItem(item));
-          blocks.push(wrapper);
         }
-      }
-      if (!blocks.length) {
-        const empty = document.createElement('div');
-        empty.className = 'print-block';
-        empty.style.cssText = 'padding:.25in 0;border-top:2px solid #111;border-bottom:2px solid #111;font-style:italic';
-        empty.textContent = 'No sections or tasks have been added.';
-        blocks.push(empty);
-      }
-      return blocks;
-    }
 
-    function createPage(withHeader, checklist) {
-      const page = document.createElement('section');
-      page.className = `sheet-page theme-${state.preferences.theme}${withHeader ? ' has-header' : ''}`;
-      const inner = document.createElement('div');
-      inner.className = 'sheet-inner';
-      if (withHeader) {
-        const header = makeHeader(checklist);
-        inner.append(header);
-      }
-      const columns = document.createElement('div');
-      columns.className = 'sheet-columns';
-      for (let i = 0; i < state.preferences.columns; i += 1) {
-        const column = document.createElement('div');
-        column.className = 'sheet-column';
-        columns.append(column);
-      }
-      inner.append(columns);
-      page.append(inner);
-      els.printRoot.append(page);
-      if (withHeader) {
-        const header = $('.sheet-header', page);
-        page.style.setProperty('--header-height', `${header.getBoundingClientRect().height}px`);
-      }
-      return page;
-    }
+        function autoGrow(textarea) {
+          textarea.style.height = "auto";
+          textarea.style.height = `${Math.max(42, textarea.scrollHeight)}px`;
+        }
+        function autoGrowAll() {
+          $$(".item-text", els.editor).forEach(autoGrow);
+        }
 
-    function blockFits(column) { return column.scrollHeight <= column.clientHeight + 1; }
+        function makeBlankChecklist(title = "Untitled Checklist") {
+          const stamp = now();
+          return {
+            id: uid("checklist"),
+            title,
+            subtitle: "",
+            createdAt: stamp,
+            updatedAt: stamp,
+            sections: [
+              { id: uid("section"), name: "Section 1", items: [{ id: uid("item"), text: "" }] },
+            ],
+          };
+        }
 
-    function continuationBlock(text) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'print-block continued-item';
-      const row = makeItem({ text });
-      const box = $('.print-checkbox', row);
-      box.style.border = '0';
-      box.setAttribute('aria-hidden', 'true');
-      const label = $('.print-item-text', row);
-      label.setAttribute('data-continuation', 'true');
-      label.textContent = `(continued) ${text}`;
-      wrapper.append(row);
-      return wrapper;
-    }
+        function createChecklist() {
+          const checklist = makeBlankChecklist(`Checklist ${state.checklists.length + 1}`);
+          state.checklists.push(checklist);
+          selectedId = checklist.id;
+          save(true);
+          renderAll();
+          requestAnimationFrame(() => {
+            $("#checklistTitle")?.select();
+          });
+        }
 
-    function splitOversizeBlock(block, column) {
-      const textElement = $('.print-item-text', block);
-      if (!textElement) return null;
-      const original = textElement.textContent;
-      if (original.length < 2) return null;
-      let low = 1;
-      let high = original.length - 1;
-      let best = 0;
-      while (low <= high) {
-        const middle = Math.floor((low + high) / 2);
-        textElement.textContent = original.slice(0, middle);
-        if (blockFits(column)) { best = middle; low = middle + 1; }
-        else high = middle - 1;
-      }
-      if (!best) { textElement.textContent = original; return null; }
-      let cut = best;
-      const whitespace = original.slice(0, best).lastIndexOf(' ');
-      if (whitespace > Math.max(0, best - 80)) cut = whitespace;
-      const firstPart = original.slice(0, cut).trimEnd();
-      const remainder = original.slice(cut).trimStart();
-      textElement.textContent = firstPart;
-      if (!remainder || !blockFits(column)) { textElement.textContent = original; return null; }
-      return continuationBlock(remainder);
-    }
+        function renameChecklist() {
+          $("#checklistTitle")?.focus();
+          $("#checklistTitle")?.select();
+        }
 
-    function buildPaginated(checklist) {
-      els.printRoot.innerHTML = '';
-      const blocks = printableBlocks(checklist);
-      let page = createPage(true, checklist);
-      let columns = $$('.sheet-column', page);
-      let columnIndex = 0;
-      while (blocks.length) {
-        const block = blocks.shift().cloneNode(true);
-        columns[columnIndex].append(block);
-        if (!blockFits(columns[columnIndex]) && columns[columnIndex].children.length > 1) {
-          block.remove();
-          columnIndex += 1;
-          if (columnIndex >= columns.length) {
-            page = createPage(false, checklist);
-            columns = $$('.sheet-column', page);
-            columnIndex = 0;
+        function duplicateChecklist() {
+          const original = selectedChecklist();
+          if (!original) return;
+          const copy = cloneChecklistWithNewIds(original);
+          copy.title = `${original.title || "Untitled checklist"} — Copy`;
+          state.checklists.push(copy);
+          selectedId = copy.id;
+          save(true);
+          renderAll();
+          showToast("Checklist duplicated.");
+        }
+
+        function cloneChecklistWithNewIds(source) {
+          const stamp = now();
+          return {
+            id: uid("checklist"),
+            title: source.title,
+            subtitle: source.subtitle || "",
+            createdAt: stamp,
+            updatedAt: stamp,
+            sections: source.sections.map((section) => ({
+              id: uid("section"),
+              name: section.name,
+              items: section.items.map((item) => ({ id: uid("item"), text: item.text })),
+            })),
+          };
+        }
+
+        function deleteChecklist() {
+          const checklist = selectedChecklist();
+          if (
+            !checklist ||
+            !confirm(`Delete “${checklist.title || "Untitled checklist"}”? This cannot be undone.`)
+          )
+            return;
+          const index = state.checklists.findIndex((item) => item.id === checklist.id);
+          state.checklists.splice(index, 1);
+          selectedId = state.checklists[index]?.id || state.checklists[index - 1]?.id || null;
+          save(true);
+          renderAll();
+          showToast("Checklist deleted.");
+        }
+
+        function findSection(id) {
+          return selectedChecklist()?.sections.find((section) => section.id === id);
+        }
+        function locateItem(id) {
+          const checklist = selectedChecklist();
+          if (!checklist) return null;
+          for (const section of checklist.sections) {
+            const index = section.items.findIndex((item) => item.id === id);
+            if (index >= 0) return { section, index, item: section.items[index] };
           }
-          columns[columnIndex].append(block);
+          return null;
         }
-        if (!blockFits(columns[columnIndex])) {
-          const remainder = splitOversizeBlock(block, columns[columnIndex]);
-          if (remainder) blocks.unshift(remainder);
-          else block.classList.add('oversize-block');
+
+        function addSection() {
+          const checklist = selectedChecklist();
+          if (!checklist) return;
+          const section = {
+            id: uid("section"),
+            name: `Section ${checklist.sections.length + 1}`,
+            items: [{ id: uid("item"), text: "" }],
+          };
+          checklist.sections.push(section);
+          touchChecklist(checklist);
+          renderEditor();
+          requestAnimationFrame(() =>
+            $(`[data-section-id="${CSS.escape(section.id)}"] .section-name`)?.select(),
+          );
         }
-      }
-      const pages = $$('.sheet-page', els.printRoot);
-      if (pages.length === 1 && state.preferences.columns === 2) {
-        const pageColumns = $$('.sheet-column', pages[0]);
-        const liveBlocks = pageColumns.flatMap(column => [...column.children]);
-        const heights = liveBlocks.map(block => {
-          const style = getComputedStyle(block);
-          return block.getBoundingClientRect().height + parseFloat(style.marginTop || 0) + parseFloat(style.marginBottom || 0);
+
+        function addItem(sectionId) {
+          const checklist = selectedChecklist();
+          const section = findSection(sectionId);
+          if (!checklist || !section) return;
+          const item = { id: uid("item"), text: "" };
+          section.items.push(item);
+          touchChecklist(checklist);
+          renderEditor();
+          requestAnimationFrame(() =>
+            $(`[data-item-id="${CSS.escape(item.id)}"] textarea`)?.focus(),
+          );
+        }
+
+        function deleteSection(sectionId) {
+          const checklist = selectedChecklist();
+          const section = findSection(sectionId);
+          if (
+            !checklist ||
+            !section ||
+            !confirm(
+              `Delete the section “${section.name || "Untitled section"}” and all its tasks?`,
+            )
+          )
+            return;
+          checklist.sections = checklist.sections.filter((item) => item.id !== sectionId);
+          touchChecklist(checklist);
+          renderEditor();
+        }
+
+        function deleteItem(itemId) {
+          const checklist = selectedChecklist();
+          const found = locateItem(itemId);
+          if (!checklist || !found) return;
+          found.section.items.splice(found.index, 1);
+          touchChecklist(checklist);
+          renderEditor();
+        }
+
+        function reorderSection(sourceId, targetId, after) {
+          const checklist = selectedChecklist();
+          if (!checklist || sourceId === targetId) return;
+          const sourceIndex = checklist.sections.findIndex((section) => section.id === sourceId);
+          if (sourceIndex < 0) return;
+          const [source] = checklist.sections.splice(sourceIndex, 1);
+          let targetIndex = checklist.sections.findIndex((section) => section.id === targetId);
+          if (targetIndex < 0) targetIndex = checklist.sections.length;
+          else if (after) targetIndex += 1;
+          checklist.sections.splice(targetIndex, 0, source);
+          touchChecklist(checklist);
+          renderEditor();
+        }
+
+        function moveItem(itemId, destinationSectionId, targetItemId, after) {
+          const checklist = selectedChecklist();
+          const found = locateItem(itemId);
+          const destination = findSection(destinationSectionId);
+          if (!checklist || !found || !destination) return;
+          if (itemId === targetItemId) return;
+          found.section.items.splice(found.index, 1);
+          let targetIndex = targetItemId
+            ? destination.items.findIndex((item) => item.id === targetItemId)
+            : destination.items.length;
+          if (targetIndex < 0) targetIndex = destination.items.length;
+          else if (after) targetIndex += 1;
+          destination.items.splice(targetIndex, 0, found.item);
+          touchChecklist(checklist);
+          renderEditor();
+        }
+
+        function itemDropList(target) {
+          const direct = target.closest("[data-items-for]");
+          if (direct) return direct;
+          const footer = target.closest(".section-foot");
+          return footer?.closest("[data-section-id]")?.querySelector("[data-items-for]") || null;
+        }
+
+        function itemDropPosition(list, clientY) {
+          const rows = [...list.querySelectorAll(":scope > [data-item-id]")];
+          for (const row of rows) {
+            const rect = row.getBoundingClientRect();
+            if (clientY < rect.top + rect.height / 2) return { row, after: false };
+          }
+          return { row: rows.at(-1) || null, after: true };
+        }
+
+        function clearDragIndicators() {
+          $$(".drag-over, .drag-before, .drag-after", els.editor).forEach((element) =>
+            element.classList.remove("drag-over", "drag-before", "drag-after"),
+          );
+        }
+
+        function finishDrag() {
+          dragState = null;
+          els.editor.classList.remove("item-dragging");
+          clearDragIndicators();
+          $$(".drag-source", els.editor).forEach((element) =>
+            element.classList.remove("drag-source"),
+          );
+        }
+
+        function exportLibrary() {
+          const payload = { ...state, exportedAt: now(), app: "Laminated Checklist Creator" };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `laminated-checklists-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Backup exported.");
+        }
+
+        async function importLibrary(file) {
+          if (!file) return;
+          try {
+            const text = await file.text();
+            let parsed;
+            try {
+              parsed = JSON.parse(text);
+            } catch {
+              throw new Error("The selected file is not valid JSON.");
+            }
+            const problem = validateImport(parsed);
+            if (problem) throw new Error(problem);
+            const imported = parsed.checklists.map(cloneChecklistWithNewIds);
+            state.checklists.push(...imported);
+            if (parsed.preferences)
+              state.preferences = {
+                ...state.preferences,
+                ...parsed.preferences,
+                columns: Number(parsed.preferences.columns),
+                siteTheme: parsed.preferences.siteTheme || state.preferences.siteTheme || "system",
+              };
+            if (imported.length) selectedId = imported[0].id;
+            save(true);
+            syncControls();
+            renderAll();
+            showToast(
+              `Imported ${imported.length} checklist${imported.length === 1 ? "" : "s"} without replacing existing data.`,
+            );
+          } catch (error) {
+            showToast(`Import failed: ${error.message}`, true);
+          } finally {
+            els.importFile.value = "";
+          }
+        }
+
+        function syncControls() {
+          els.paper.value = state.preferences.paper;
+          els.orientation.value = state.preferences.orientation;
+          els.columns.value = String(state.preferences.columns);
+          els.theme.value = state.preferences.theme;
+          applySiteTheme();
+        }
+
+        function updatePreferences() {
+          state.preferences = {
+            paper: els.paper.value,
+            orientation: els.orientation.value,
+            columns: Number(els.columns.value),
+            theme: els.theme.value,
+            siteTheme: state.preferences.siteTheme || "system",
+          };
+          overflowMode = null;
+          save();
+          renderPreview();
+        }
+
+        function applySiteTheme() {
+          const preference = state.preferences.siteTheme || "system";
+          const dark = preference === "dark" || (preference === "system" && systemDarkMode.matches);
+          document.body.dataset.siteTheme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          els.siteThemeSelect.value = preference;
+          els.siteThemeSelect.title =
+            preference === "system"
+              ? `Following system theme (${dark ? "dark" : "light"})`
+              : `Using ${preference} mode`;
+        }
+
+        function updateSiteTheme() {
+          state.preferences.siteTheme = els.siteThemeSelect.value;
+          applySiteTheme();
+          save(true);
+        }
+
+        function pageDimensions() {
+          const dims = PAPER[state.preferences.paper][state.preferences.orientation];
+          return { width: dims[0], height: dims[1] };
+        }
+
+        function applyPageVariables() {
+          const { width, height } = pageDimensions();
+          els.printRoot.style.setProperty("--sheet-width", `${width}in`);
+          els.printRoot.style.setProperty("--sheet-height", `${height}in`);
+          els.printRoot.style.setProperty("--column-count", String(state.preferences.columns));
+          els.pageRule.textContent = `@page { size: ${PAPER[state.preferences.paper].label.toLowerCase()} ${state.preferences.orientation}; margin: 0; }`;
+          return { width, height };
+        }
+
+        function makeHeader(checklist) {
+          const header = document.createElement("header");
+          header.className = "sheet-header";
+          const title = document.createElement("h1");
+          title.className = "sheet-title";
+          title.textContent = checklist.title || "Untitled Checklist";
+          header.append(title);
+          if (checklist.subtitle) {
+            const subtitle = document.createElement("p");
+            subtitle.className = "sheet-subtitle";
+            subtitle.textContent = checklist.subtitle;
+            header.append(subtitle);
+          }
+          return header;
+        }
+
+        function makeItem(item) {
+          const row = document.createElement("div");
+          row.className = "print-item";
+          const box = document.createElement("span");
+          box.className = "print-checkbox";
+          box.setAttribute("aria-hidden", "true");
+          const text = document.createElement("div");
+          text.className = "print-item-text";
+          text.textContent = item.text || " ";
+          row.append(box, text);
+          return row;
+        }
+
+        function printableBlocks(checklist) {
+          const blocks = [];
+          for (const section of checklist.sections) {
+            const start = document.createElement("section");
+            start.className = "print-block print-section-start";
+            const heading = document.createElement("h2");
+            heading.className = "print-section-title";
+            heading.textContent = section.name || "Untitled section";
+            start.append(heading);
+            if (section.items[0]) start.append(makeItem(section.items[0]));
+            blocks.push(start);
+            for (const item of section.items.slice(1)) {
+              const wrapper = document.createElement("div");
+              wrapper.className = "print-block continued-item";
+              wrapper.append(makeItem(item));
+              blocks.push(wrapper);
+            }
+          }
+          if (!blocks.length) {
+            const empty = document.createElement("div");
+            empty.className = "print-block";
+            empty.style.cssText =
+              "padding:.25in 0;border-top:2px solid #111;border-bottom:2px solid #111;font-style:italic";
+            empty.textContent = "No sections or tasks have been added.";
+            blocks.push(empty);
+          }
+          return blocks;
+        }
+
+        function createPage(withHeader, checklist) {
+          const page = document.createElement("section");
+          page.className = `sheet-page theme-${state.preferences.theme}${withHeader ? " has-header" : ""}`;
+          const inner = document.createElement("div");
+          inner.className = "sheet-inner";
+          if (withHeader) {
+            const header = makeHeader(checklist);
+            inner.append(header);
+          }
+          const columns = document.createElement("div");
+          columns.className = "sheet-columns";
+          for (let i = 0; i < state.preferences.columns; i += 1) {
+            const column = document.createElement("div");
+            column.className = "sheet-column";
+            columns.append(column);
+          }
+          inner.append(columns);
+          page.append(inner);
+          els.printRoot.append(page);
+          if (withHeader) {
+            const header = $(".sheet-header", page);
+            page.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
+          }
+          return page;
+        }
+
+        function blockFits(column) {
+          return column.scrollHeight <= column.clientHeight + 1;
+        }
+
+        function continuationBlock(text) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "print-block continued-item";
+          const row = makeItem({ text });
+          const box = $(".print-checkbox", row);
+          box.style.border = "0";
+          box.setAttribute("aria-hidden", "true");
+          const label = $(".print-item-text", row);
+          label.setAttribute("data-continuation", "true");
+          label.textContent = `(continued) ${text}`;
+          wrapper.append(row);
+          return wrapper;
+        }
+
+        function splitOversizeBlock(block, column) {
+          const textElement = $(".print-item-text", block);
+          if (!textElement) return null;
+          const original = textElement.textContent;
+          if (original.length < 2) return null;
+          let low = 1;
+          let high = original.length - 1;
+          let best = 0;
+          while (low <= high) {
+            const middle = Math.floor((low + high) / 2);
+            textElement.textContent = original.slice(0, middle);
+            if (blockFits(column)) {
+              best = middle;
+              low = middle + 1;
+            } else high = middle - 1;
+          }
+          if (!best) {
+            textElement.textContent = original;
+            return null;
+          }
+          let cut = best;
+          const whitespace = original.slice(0, best).lastIndexOf(" ");
+          if (whitespace > Math.max(0, best - 80)) cut = whitespace;
+          const firstPart = original.slice(0, cut).trimEnd();
+          const remainder = original.slice(cut).trimStart();
+          textElement.textContent = firstPart;
+          if (!remainder || !blockFits(column)) {
+            textElement.textContent = original;
+            return null;
+          }
+          return continuationBlock(remainder);
+        }
+
+        function buildPaginated(checklist) {
+          els.printRoot.innerHTML = "";
+          const blocks = printableBlocks(checklist);
+          let page = createPage(true, checklist);
+          let columns = $$(".sheet-column", page);
+          let columnIndex = 0;
+          while (blocks.length) {
+            const block = blocks.shift().cloneNode(true);
+            columns[columnIndex].append(block);
+            if (!blockFits(columns[columnIndex]) && columns[columnIndex].children.length > 1) {
+              block.remove();
+              columnIndex += 1;
+              if (columnIndex >= columns.length) {
+                page = createPage(false, checklist);
+                columns = $$(".sheet-column", page);
+                columnIndex = 0;
+              }
+              columns[columnIndex].append(block);
+            }
+            if (!blockFits(columns[columnIndex])) {
+              const remainder = splitOversizeBlock(block, columns[columnIndex]);
+              if (remainder) blocks.unshift(remainder);
+              else block.classList.add("oversize-block");
+            }
+          }
+          const pages = $$(".sheet-page", els.printRoot);
+          if (pages.length === 1 && state.preferences.columns === 2) {
+            const pageColumns = $$(".sheet-column", pages[0]);
+            const liveBlocks = pageColumns.flatMap((column) => [...column.children]);
+            const heights = liveBlocks.map((block) => {
+              const style = getComputedStyle(block);
+              return (
+                block.getBoundingClientRect().height +
+                parseFloat(style.marginTop || 0) +
+                parseFloat(style.marginBottom || 0)
+              );
+            });
+            const split = bestTwoColumnSplit(heights);
+            pageColumns.forEach((column) => column.replaceChildren());
+            liveBlocks.forEach((block, index) => pageColumns[index >= split ? 1 : 0].append(block));
+          }
+          return pages.length;
+        }
+
+        function measureBlockHeights(checklist) {
+          els.printRoot.innerHTML = "";
+          const page = createPage(true, checklist);
+          const columns = $$(".sheet-column", page);
+          const measureColumn = columns[0];
+          const heights = [];
+          for (const source of printableBlocks(checklist)) {
+            const block = source.cloneNode(true);
+            measureColumn.append(block);
+            const style = getComputedStyle(block);
+            heights.push(
+              block.getBoundingClientRect().height +
+                parseFloat(style.marginTop || 0) +
+                parseFloat(style.marginBottom || 0),
+            );
+            block.remove();
+          }
+          const inner = $(".sheet-inner", page);
+          const header = $(".sheet-header", page);
+          return {
+            heights,
+            innerHeight: inner.clientHeight,
+            headerHeight:
+              header.getBoundingClientRect().height +
+              parseFloat(getComputedStyle(header).marginBottom || 0),
+          };
+        }
+
+        function bestTwoColumnSplit(heights) {
+          if (heights.length <= 1) return heights.length;
+          const total = heights.reduce((sum, height) => sum + height, 0);
+          let running = 0;
+          let bestIndex = 0;
+          let bestMax = Infinity;
+          for (let index = 0; index <= heights.length; index += 1) {
+            const max = Math.max(running, total - running);
+            if (max < bestMax) {
+              bestMax = max;
+              bestIndex = index;
+            }
+            running += heights[index] || 0;
+          }
+          return Math.max(1, Math.min(heights.length - 1, bestIndex));
+        }
+
+        function buildFitToOne(checklist) {
+          const measurement = measureBlockHeights(checklist);
+          els.printRoot.innerHTML = "";
+          const page = document.createElement("section");
+          page.className = `sheet-page theme-${state.preferences.theme}`;
+          const inner = document.createElement("div");
+          inner.className = "sheet-inner";
+          const canvas = document.createElement("div");
+          canvas.className = "fit-canvas";
+          const header = makeHeader(checklist);
+          const columns = document.createElement("div");
+          columns.className = "sheet-columns";
+          const columnElements = [];
+          for (let i = 0; i < state.preferences.columns; i += 1) {
+            const column = document.createElement("div");
+            column.className = "sheet-column";
+            column.style.height = "auto";
+            columns.append(column);
+            columnElements.push(column);
+          }
+          const blocks = printableBlocks(checklist);
+          const split =
+            state.preferences.columns === 2
+              ? bestTwoColumnSplit(measurement.heights)
+              : blocks.length;
+          blocks.forEach((block, index) =>
+            columnElements[state.preferences.columns === 2 && index >= split ? 1 : 0].append(
+              block.cloneNode(true),
+            ),
+          );
+          canvas.append(header, columns);
+          inner.append(canvas);
+          page.append(inner);
+          els.printRoot.append(page);
+          const required = canvas.scrollHeight;
+          const available = inner.clientHeight;
+          const scale = Math.min(1, available / Math.max(required, 1));
+          canvas.style.transform = `scale(${scale})`;
+          return scale;
+        }
+
+        function renderPreview() {
+          clearTimeout(renderTimer);
+          const checklist = selectedChecklist();
+          const dims = applyPageVariables();
+          if (!checklist) {
+            els.printRoot.innerHTML = "";
+            els.layoutStatus.className = "status-card";
+            els.layoutStatus.innerHTML =
+              "<strong>Nothing to preview</strong>Create or select a checklist first.";
+            els.overflowChoice.classList.remove("visible");
+            els.printButton.disabled = true;
+            els.previewMeta.textContent = "";
+            sizePreview(dims, 0);
+            return;
+          }
+
+          const pageCount = buildPaginated(checklist);
+          const overflow = pageCount > 1;
+          let fitScale = 1;
+          if (overflow) {
+            const rememberedMarkup = overflowMode
+              ? ""
+              : "<br><b>Choose a mode before printing.</b>";
+            els.layoutStatus.className = "status-card overflow";
+            els.layoutStatus.innerHTML = `<strong>Content exceeds one sheet</strong>Readable layout: ${pageCount} pages. Fit-to-one is also available.${rememberedMarkup}`;
+            els.overflowChoice.classList.add("visible");
+            els.paginateDetail.textContent = `${pageCount} pages at full size`;
+            if (overflowMode === "scale") {
+              fitScale = buildFitToOne(checklist);
+            } else {
+              const probeScale = buildFitToOne(checklist);
+              fitScale = probeScale;
+              buildPaginated(checklist);
+            }
+            els.scaleDetail.textContent = `${Math.round(fitScale * 100)}% effective scale`;
+            els.paginateMode.classList.toggle("selected", overflowMode === "paginate");
+            els.scaleMode.classList.toggle("selected", overflowMode === "scale");
+            els.printButton.disabled = !overflowMode;
+          } else {
+            overflowMode = null;
+            els.layoutStatus.className = "status-card";
+            els.layoutStatus.innerHTML =
+              "<strong>Fits on one sheet</strong>Ready to print at full size.";
+            els.overflowChoice.classList.remove("visible");
+            els.paginateMode.classList.remove("selected");
+            els.scaleMode.classList.remove("selected");
+            els.printButton.disabled = false;
+          }
+
+          const renderedPages = $$(".sheet-page", els.printRoot).length;
+          lastLayout = { pages: pageCount, renderedPages, scale: fitScale, overflow };
+          els.previewMeta.textContent = `${PAPER[state.preferences.paper].label} · ${state.preferences.orientation} · ${dims.width} × ${dims.height} in · ${THEME_LABELS[state.preferences.theme]}`;
+          sizePreview(dims, renderedPages);
+        }
+
+        function sizePreview(dims, pageCount) {
+          requestAnimationFrame(() => {
+            const widthPx = dims.width * 96;
+            const heightPx = dims.height * 96;
+            const available = Math.max(220, els.viewport.clientWidth - 40);
+            const scale = Math.min(0.68, available / widthPx);
+            els.printRoot.style.transform = `scale(${scale})`;
+            els.stage.style.width = `${widthPx * scale}px`;
+            els.stage.style.height = `${pageCount ? (heightPx * pageCount + 24 * Math.max(0, pageCount - 1)) * scale : 0}px`;
+          });
+        }
+
+        function schedulePreview() {
+          clearTimeout(renderTimer);
+          renderTimer = setTimeout(renderPreview, 120);
+        }
+
+        function renderAll() {
+          renderLibrary();
+          renderEditor();
+          renderPreview();
+        }
+
+        els.list.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-select-id]");
+          if (!button) return;
+          selectedId = button.dataset.selectId;
+          overflowMode = null;
+          renderAll();
         });
-        const split = bestTwoColumnSplit(heights);
-        pageColumns.forEach(column => column.replaceChildren());
-        liveBlocks.forEach((block, index) => pageColumns[index >= split ? 1 : 0].append(block));
-      }
-      return pages.length;
-    }
 
-    function measureBlockHeights(checklist) {
-      els.printRoot.innerHTML = '';
-      const page = createPage(true, checklist);
-      const columns = $$('.sheet-column', page);
-      const measureColumn = columns[0];
-      const heights = [];
-      for (const source of printableBlocks(checklist)) {
-        const block = source.cloneNode(true);
-        measureColumn.append(block);
-        const style = getComputedStyle(block);
-        heights.push(block.getBoundingClientRect().height + parseFloat(style.marginTop || 0) + parseFloat(style.marginBottom || 0));
-        block.remove();
-      }
-      const inner = $('.sheet-inner', page);
-      const header = $('.sheet-header', page);
-      return { heights, innerHeight: inner.clientHeight, headerHeight: header.getBoundingClientRect().height + parseFloat(getComputedStyle(header).marginBottom || 0) };
-    }
+        els.editor.addEventListener("input", (event) => {
+          const checklist = selectedChecklist();
+          if (!checklist) return;
+          if (event.target.matches("[data-field]")) {
+            checklist[event.target.dataset.field] = event.target.value;
+            if (event.target.dataset.field === "title") renderLibrary();
+          } else if (event.target.matches("[data-section-name]")) {
+            const section = findSection(
+              event.target.closest("[data-section-id]").dataset.sectionId,
+            );
+            if (section) section.name = event.target.value;
+          } else if (event.target.matches("[data-item-text]")) {
+            const found = locateItem(event.target.closest("[data-item-id]").dataset.itemId);
+            if (found) found.item.text = event.target.value;
+            autoGrow(event.target);
+          } else return;
+          touchChecklist(checklist);
+        });
 
-    function bestTwoColumnSplit(heights) {
-      if (heights.length <= 1) return heights.length;
-      const total = heights.reduce((sum, height) => sum + height, 0);
-      let running = 0;
-      let bestIndex = 0;
-      let bestMax = Infinity;
-      for (let index = 0; index <= heights.length; index += 1) {
-        const max = Math.max(running, total - running);
-        if (max < bestMax) { bestMax = max; bestIndex = index; }
-        running += heights[index] || 0;
-      }
-      return Math.max(1, Math.min(heights.length - 1, bestIndex));
-    }
+        els.editor.addEventListener("click", (event) => {
+          if (event.target.closest("[data-create-empty]")) return createChecklist();
+          if (event.target.closest("[data-add-section]")) return addSection();
+          const sectionCard = event.target.closest("[data-section-id]");
+          const itemRow = event.target.closest("[data-item-id]");
+          if (event.target.closest("[data-add-item]") && sectionCard)
+            return addItem(sectionCard.dataset.sectionId);
+          if (event.target.closest("[data-delete-section]") && sectionCard)
+            return deleteSection(sectionCard.dataset.sectionId);
+          if (event.target.closest("[data-delete-item]") && itemRow)
+            return deleteItem(itemRow.dataset.itemId);
+        });
 
-    function buildFitToOne(checklist) {
-      const measurement = measureBlockHeights(checklist);
-      els.printRoot.innerHTML = '';
-      const page = document.createElement('section');
-      page.className = `sheet-page theme-${state.preferences.theme}`;
-      const inner = document.createElement('div');
-      inner.className = 'sheet-inner';
-      const canvas = document.createElement('div');
-      canvas.className = 'fit-canvas';
-      const header = makeHeader(checklist);
-      const columns = document.createElement('div');
-      columns.className = 'sheet-columns';
-      const columnElements = [];
-      for (let i = 0; i < state.preferences.columns; i += 1) {
-        const column = document.createElement('div');
-        column.className = 'sheet-column';
-        column.style.height = 'auto';
-        columns.append(column);
-        columnElements.push(column);
-      }
-      const blocks = printableBlocks(checklist);
-      const split = state.preferences.columns === 2 ? bestTwoColumnSplit(measurement.heights) : blocks.length;
-      blocks.forEach((block, index) => columnElements[state.preferences.columns === 2 && index >= split ? 1 : 0].append(block.cloneNode(true)));
-      canvas.append(header, columns);
-      inner.append(canvas);
-      page.append(inner);
-      els.printRoot.append(page);
-      const required = canvas.scrollHeight;
-      const available = inner.clientHeight;
-      const scale = Math.min(1, available / Math.max(required, 1));
-      canvas.style.transform = `scale(${scale})`;
-      return scale;
-    }
+        els.editor.addEventListener("dragstart", (event) => {
+          const sectionHandle = event.target.closest("[data-drag-section]");
+          const itemHandle = event.target.closest("[data-drag-item]");
+          if (sectionHandle) dragState = { type: "section", id: sectionHandle.dataset.dragSection };
+          else if (itemHandle) {
+            const row = itemHandle.closest("[data-item-id]");
+            const card = itemHandle.closest("[data-section-id]");
+            dragState = { type: "item", id: row.dataset.itemId, sectionId: card.dataset.sectionId };
+            els.editor.classList.add("item-dragging");
+            row.classList.add("drag-source");
+          }
+          if (dragState) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", dragState.id);
+          }
+        });
 
-    function renderPreview() {
-      clearTimeout(renderTimer);
-      const checklist = selectedChecklist();
-      const dims = applyPageVariables();
-      if (!checklist) {
-        els.printRoot.innerHTML = '';
-        els.layoutStatus.className = 'status-card';
-        els.layoutStatus.innerHTML = '<strong>Nothing to preview</strong>Create or select a checklist first.';
-        els.overflowChoice.classList.remove('visible');
-        els.printButton.disabled = true;
-        els.previewMeta.textContent = '';
-        sizePreview(dims, 0);
-        return;
-      }
+        els.editor.addEventListener("dragover", (event) => {
+          if (!dragState) return;
+          clearDragIndicators();
+          if (dragState.type === "section") {
+            const card = event.target.closest("[data-section-id]");
+            if (!card) return;
+            event.preventDefault();
+            card.classList.add("drag-over");
+          } else {
+            const list = itemDropList(event.target);
+            if (!list) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            const position = itemDropPosition(list, event.clientY);
+            if (position.row)
+              position.row.classList.add(position.after ? "drag-after" : "drag-before");
+            else list.querySelector("[data-item-drop-end]")?.classList.add("drag-over");
+            const endZone = event.target.closest("[data-item-drop-end], .section-foot");
+            if (endZone) list.querySelector("[data-item-drop-end]")?.classList.add("drag-over");
+          }
+        });
 
-      const pageCount = buildPaginated(checklist);
-      const overflow = pageCount > 1;
-      let fitScale = 1;
-      if (overflow) {
-        const rememberedMarkup = overflowMode ? '' : '<br><b>Choose a mode before printing.</b>';
-        els.layoutStatus.className = 'status-card overflow';
-        els.layoutStatus.innerHTML = `<strong>Content exceeds one sheet</strong>Readable layout: ${pageCount} pages. Fit-to-one is also available.${rememberedMarkup}`;
-        els.overflowChoice.classList.add('visible');
-        els.paginateDetail.textContent = `${pageCount} pages at full size`;
-        if (overflowMode === 'scale') {
-          fitScale = buildFitToOne(checklist);
-        } else {
-          const probeScale = buildFitToOne(checklist);
-          fitScale = probeScale;
-          buildPaginated(checklist);
-        }
-        els.scaleDetail.textContent = `${Math.round(fitScale * 100)}% effective scale`;
-        els.paginateMode.classList.toggle('selected', overflowMode === 'paginate');
-        els.scaleMode.classList.toggle('selected', overflowMode === 'scale');
-        els.printButton.disabled = !overflowMode;
-      } else {
-        overflowMode = null;
-        els.layoutStatus.className = 'status-card';
-        els.layoutStatus.innerHTML = '<strong>Fits on one sheet</strong>Ready to print at full size.';
-        els.overflowChoice.classList.remove('visible');
-        els.paginateMode.classList.remove('selected');
-        els.scaleMode.classList.remove('selected');
-        els.printButton.disabled = false;
-      }
+        els.editor.addEventListener("drop", (event) => {
+          event.preventDefault();
+          if (!dragState) return;
+          if (dragState.type === "section") {
+            const card = event.target.closest("[data-section-id]");
+            if (card) {
+              const rect = card.getBoundingClientRect();
+              reorderSection(
+                dragState.id,
+                card.dataset.sectionId,
+                event.clientY > rect.top + rect.height / 2,
+              );
+            }
+          } else {
+            const list = itemDropList(event.target);
+            if (list) {
+              const position = itemDropPosition(list, event.clientY);
+              moveItem(
+                dragState.id,
+                list.dataset.itemsFor,
+                position.row?.dataset.itemId || null,
+                position.after,
+              );
+            }
+          }
+          finishDrag();
+        });
 
-      const renderedPages = $$('.sheet-page', els.printRoot).length;
-      lastLayout = { pages: pageCount, renderedPages, scale: fitScale, overflow };
-      els.previewMeta.textContent = `${PAPER[state.preferences.paper].label} · ${state.preferences.orientation} · ${dims.width} × ${dims.height} in · ${THEME_LABELS[state.preferences.theme]}`;
-      sizePreview(dims, renderedPages);
-    }
+        els.editor.addEventListener("dragend", finishDrag);
 
-    function sizePreview(dims, pageCount) {
-      requestAnimationFrame(() => {
-        const widthPx = dims.width * 96;
-        const heightPx = dims.height * 96;
-        const available = Math.max(220, els.viewport.clientWidth - 40);
-        const scale = Math.min(.68, available / widthPx);
-        els.printRoot.style.transform = `scale(${scale})`;
-        els.stage.style.width = `${widthPx * scale}px`;
-        els.stage.style.height = `${pageCount ? (heightPx * pageCount + 24 * Math.max(0, pageCount - 1)) * scale : 0}px`;
-      });
-    }
+        els.newButton.addEventListener("click", createChecklist);
+        els.renameButton.addEventListener("click", renameChecklist);
+        els.duplicateButton.addEventListener("click", duplicateChecklist);
+        els.deleteButton.addEventListener("click", deleteChecklist);
+        els.exportButton.addEventListener("click", exportLibrary);
+        els.importButton.addEventListener("click", () => els.importFile.click());
+        els.importFile.addEventListener("change", () => importLibrary(els.importFile.files[0]));
+        [els.paper, els.orientation, els.columns, els.theme].forEach((control) =>
+          control.addEventListener("change", updatePreferences),
+        );
+        els.paginateMode.addEventListener("click", () => {
+          overflowMode = "paginate";
+          renderPreview();
+        });
+        els.scaleMode.addEventListener("click", () => {
+          overflowMode = "scale";
+          renderPreview();
+        });
+        els.printButton.addEventListener("click", () => {
+          if (lastLayout.overflow && !overflowMode)
+            return showToast("Choose readable pages or fit to one sheet first.", true);
+          window.print();
+        });
+        els.siteThemeSelect.addEventListener("change", updateSiteTheme);
+        systemDarkMode.addEventListener?.("change", () => {
+          if (state.preferences.siteTheme === "system") applySiteTheme();
+        });
+        window.addEventListener("resize", () =>
+          sizePreview(pageDimensions(), $$(".sheet-page", els.printRoot).length),
+        );
+        window.addEventListener("beforeprint", () => {
+          els.printRoot.style.transform = "none";
+        });
+        window.addEventListener("afterprint", () =>
+          sizePreview(pageDimensions(), $$(".sheet-page", els.printRoot).length),
+        );
 
-    function schedulePreview() {
-      clearTimeout(renderTimer);
-      renderTimer = setTimeout(renderPreview, 120);
-    }
-
-    function renderAll() {
-      renderLibrary();
-      renderEditor();
-      renderPreview();
-    }
-
-    els.list.addEventListener('click', event => {
-      const button = event.target.closest('[data-select-id]');
-      if (!button) return;
-      selectedId = button.dataset.selectId;
-      overflowMode = null;
-      renderAll();
-    });
-
-    els.editor.addEventListener('input', event => {
-      const checklist = selectedChecklist();
-      if (!checklist) return;
-      if (event.target.matches('[data-field]')) {
-        checklist[event.target.dataset.field] = event.target.value;
-        if (event.target.dataset.field === 'title') renderLibrary();
-      } else if (event.target.matches('[data-section-name]')) {
-        const section = findSection(event.target.closest('[data-section-id]').dataset.sectionId);
-        if (section) section.name = event.target.value;
-      } else if (event.target.matches('[data-item-text]')) {
-        const found = locateItem(event.target.closest('[data-item-id]').dataset.itemId);
-        if (found) found.item.text = event.target.value;
-        autoGrow(event.target);
-      } else return;
-      touchChecklist(checklist);
-    });
-
-    els.editor.addEventListener('click', event => {
-      if (event.target.closest('[data-create-empty]')) return createChecklist();
-      if (event.target.closest('[data-add-section]')) return addSection();
-      const sectionCard = event.target.closest('[data-section-id]');
-      const itemRow = event.target.closest('[data-item-id]');
-      if (event.target.closest('[data-add-item]') && sectionCard) return addItem(sectionCard.dataset.sectionId);
-      if (event.target.closest('[data-delete-section]') && sectionCard) return deleteSection(sectionCard.dataset.sectionId);
-      if (event.target.closest('[data-delete-item]') && itemRow) return deleteItem(itemRow.dataset.itemId);
-    });
-
-    els.editor.addEventListener('dragstart', event => {
-      const sectionHandle = event.target.closest('[data-drag-section]');
-      const itemHandle = event.target.closest('[data-drag-item]');
-      if (sectionHandle) dragState = { type: 'section', id: sectionHandle.dataset.dragSection };
-      else if (itemHandle) {
-        const row = itemHandle.closest('[data-item-id]');
-        const card = itemHandle.closest('[data-section-id]');
-        dragState = { type: 'item', id: row.dataset.itemId, sectionId: card.dataset.sectionId };
-        els.editor.classList.add('item-dragging');
-        row.classList.add('drag-source');
-      }
-      if (dragState) {
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', dragState.id);
-      }
-    });
-
-    els.editor.addEventListener('dragover', event => {
-      if (!dragState) return;
-      clearDragIndicators();
-      if (dragState.type === 'section') {
-        const card = event.target.closest('[data-section-id]');
-        if (!card) return;
-        event.preventDefault();
-        card.classList.add('drag-over');
-      } else {
-        const list = itemDropList(event.target);
-        if (!list) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        const position = itemDropPosition(list, event.clientY);
-        if (position.row) position.row.classList.add(position.after ? 'drag-after' : 'drag-before');
-        else list.querySelector('[data-item-drop-end]')?.classList.add('drag-over');
-        const endZone = event.target.closest('[data-item-drop-end], .section-foot');
-        if (endZone) list.querySelector('[data-item-drop-end]')?.classList.add('drag-over');
-      }
-    });
-
-    els.editor.addEventListener('drop', event => {
-      event.preventDefault();
-      if (!dragState) return;
-      if (dragState.type === 'section') {
-        const card = event.target.closest('[data-section-id]');
-        if (card) {
-          const rect = card.getBoundingClientRect();
-          reorderSection(dragState.id, card.dataset.sectionId, event.clientY > rect.top + rect.height / 2);
-        }
-      } else {
-        const list = itemDropList(event.target);
-        if (list) {
-          const position = itemDropPosition(list, event.clientY);
-          moveItem(dragState.id, list.dataset.itemsFor, position.row?.dataset.itemId || null, position.after);
-        }
-      }
-      finishDrag();
-    });
-
-    els.editor.addEventListener('dragend', finishDrag);
-
-    els.newButton.addEventListener('click', createChecklist);
-    els.renameButton.addEventListener('click', renameChecklist);
-    els.duplicateButton.addEventListener('click', duplicateChecklist);
-    els.deleteButton.addEventListener('click', deleteChecklist);
-    els.exportButton.addEventListener('click', exportLibrary);
-    els.importButton.addEventListener('click', () => els.importFile.click());
-    els.importFile.addEventListener('change', () => importLibrary(els.importFile.files[0]));
-    [els.paper, els.orientation, els.columns, els.theme].forEach(control => control.addEventListener('change', updatePreferences));
-    els.paginateMode.addEventListener('click', () => { overflowMode = 'paginate'; renderPreview(); });
-    els.scaleMode.addEventListener('click', () => { overflowMode = 'scale'; renderPreview(); });
-    els.printButton.addEventListener('click', () => {
-      if (lastLayout.overflow && !overflowMode) return showToast('Choose readable pages or fit to one sheet first.', true);
-      window.print();
-    });
-    els.siteThemeSelect.addEventListener('change', updateSiteTheme);
-    systemDarkMode.addEventListener?.('change', () => {
-      if (state.preferences.siteTheme === 'system') applySiteTheme();
-    });
-    window.addEventListener('resize', () => sizePreview(pageDimensions(), $$('.sheet-page', els.printRoot).length));
-    window.addEventListener('beforeprint', () => { els.printRoot.style.transform = 'none'; });
-    window.addEventListener('afterprint', () => sizePreview(pageDimensions(), $$('.sheet-page', els.printRoot).length));
-
-    syncControls();
-    save(true);
-    renderAll();
-  })();
-  </script>
-</body>
+        syncControls();
+        save(true);
+        renderAll();
+      })();
+    </script>
+  </body>
 </html>
